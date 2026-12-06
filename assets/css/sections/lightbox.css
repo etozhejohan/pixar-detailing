@@ -1,0 +1,101 @@
+.work-lightbox {
+  padding: clamp(8px, 2.5vw, 24px);
+  background: #030509de;
+}
+
+.work-lightbox .pd-modal__dialog {
+  width: min(1120px, 100%);
+  max-height: calc(100dvh - clamp(16px, 5vw, 48px));
+  padding: 0;
+  border-color: var(--c-line-strong);
+  background: var(--c-paint-1);
+}
+
+.work-lightbox__title {
+  min-height: 57px;
+  display: flex;
+  align-items: center;
+  padding-inline: clamp(14px, 3vw, 26px) 57px;
+  font-weight: 750;
+}
+
+.work-lightbox .pd-modal__close {
+  top: 6px;
+  right: max(6px, env(safe-area-inset-right));
+  color: var(--c-led);
+}
+
+.work-lightbox__figure { margin: 0; }
+.work-lightbox__stage {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  height: min(65dvh, 705px);
+  min-height: min(195px, 44dvh);
+  background: #04070b;
+}
+
+.work-lightbox__stage--photo { touch-action: pan-y pinch-zoom; }
+.work-lightbox__asset {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  max-height: inherit;
+  object-fit: contain;
+}
+
+.work-lightbox__stage video { max-height: min(65dvh, 705px); }
+.work-lightbox__caption {
+  padding: 12px clamp(14px, 3vw, 26px);
+  color: var(--c-led);
+  overflow-wrap: anywhere;
+}
+
+.work-lightbox__controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(8px, 2vw, 22px);
+  padding: 4px 12px 12px;
+}
+
+.work-lightbox__arrow {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding-bottom: 4px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 50%;
+  color: var(--c-led);
+  font: 500 2rem/1 var(--f-text);
+}
+
+.work-lightbox__arrow:hover {
+  border-color: var(--c-accent);
+  color: var(--c-accent);
+}
+
+.work-lightbox__position {
+  min-width: 6ch;
+  color: var(--c-steel);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.work-lightbox__fallback {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 20px;
+  text-align: center;
+}
+
+.work-lightbox__fallback a { color: var(--c-accent); }
+
+@media (max-width: 619px) {
+  .work-lightbox__stage { height: min(58dvh, 600px); }
+  .work-lightbox__stage video { max-height: min(58dvh, 600px); }
+}

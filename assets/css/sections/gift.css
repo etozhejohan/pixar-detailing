@@ -1,0 +1,192 @@
+.s-gift { display: none; }
+.is-newyear .s-gift, .no-js.is-newyear-default .s-gift { display: block; }
+.gift-countdown[hidden] { display: none; }
+
+.gift-stage {
+  display: grid;
+  gap: clamp(1.75rem, 5vw, 4.5rem);
+  padding: clamp(1.25rem, 4.5vw, 4rem);
+  border: 1px solid rgba(184, 225, 255, .27);
+  border-radius: clamp(1.1rem, 3vw, 2rem);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 95% 16%, rgba(69, 131, 175, .24), transparent 43%),
+    radial-gradient(ellipse at 9% 100%, rgba(255, 181, 71, .1), transparent 54%),
+    #0d1823;
+  box-shadow: inset 0 1px 0 rgba(228, 246, 255, .14), 0 18px 80px rgba(0, 0, 0, .24);
+}
+
+.gift-content {
+  align-self: center;
+  min-width: 0;
+}
+
+.gift-content .s-title { max-width: 13ch; }
+
+.gift-greeting {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin: 0 0 .7rem;
+  color: #bddff8;
+  font-weight: 650;
+}
+
+.gift-greeting .icon { width: 1.1em; height: 1.1em; flex: none; }
+
+.gift-message {
+  max-width: 52ch;
+  margin: .65rem 0 0;
+  color: #c3d4e4;
+  font-size: clamp(1rem, 1.8vw, 1.15rem);
+}
+
+.gift-content > .btn { margin-top: 1rem; }
+
+.gift-amounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+  margin: 1.3rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gift-amounts a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: .45rem .8rem;
+  border: 1px solid rgba(183, 221, 253, .31);
+  border-radius: .6rem;
+  background: rgba(165, 208, 245, .075);
+  color: #eef7ff;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color .2s, border-color .2s, transform .2s;
+}
+
+.gift-amounts a:is(:hover, :focus-visible) {
+  border-color: #b7ddfd;
+  background: rgba(165, 208, 245, .2);
+}
+
+.gift-amounts a:hover { transform: translateY(-2px); }
+
+.gift-countdown {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: .85rem;
+  row-gap: .25rem;
+  margin-top: 1.25rem;
+  padding-top: .8rem;
+  border-top: 1px solid rgba(183, 221, 253, .2);
+}
+
+.gift-countdown__label {
+  margin: 0;
+  color: #adc5d8;
+  font-size: .95rem;
+}
+
+.gift-countdown__units {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: .65rem;
+  color: #c9e6fa;
+  white-space: nowrap;
+}
+
+.gift-countdown__units b {
+  color: #fff;
+  font-size: 1.2em;
+  font-variant-numeric: tabular-nums;
+}
+
+.gift-art {
+  position: relative;
+  align-self: center;
+  isolation: isolate;
+  padding: 6% 3%;
+}
+
+.gift-art::before {
+  position: absolute;
+  z-index: -1;
+  inset: 12% -8% 2%;
+  background: radial-gradient(ellipse at 46% 65%, rgba(128, 203, 249, .23), transparent 68%);
+  content: "";
+}
+
+.gift-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: min(100%, 460px);
+  aspect-ratio: 1.85;
+  margin-inline: auto;
+  padding: 7%;
+  border: 1px solid rgba(199, 230, 257, .53);
+  border-radius: clamp(.85rem, 2vw, 1.4rem);
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(130deg, transparent 0 15px, rgba(214, 240, 255, .08) 16px, transparent 17px 29px),
+    linear-gradient(130deg, #162b3c 0%, #09121c 42%, #28445b 68%, #102333 100%);
+  color: #e3f3ff;
+  box-shadow: inset 0 0 1.4rem rgba(211, 239, 255, .17), 3px 20px 34px rgba(0, 0, 0, .47);
+  transform: rotate(-6deg);
+}
+
+.gift-card::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 34%, rgba(234, 249, 255, .27) 49%, transparent 64%);
+  content: "";
+  pointer-events: none;
+  transform: translateX(-110%);
+  animation: gift-reflection 8s ease-in-out 2s infinite;
+}
+
+.gift-card__brand {
+  font-family: var(--f-display);
+  font-size: clamp(1.4rem, 4.2vw, 3rem);
+  font-weight: 820;
+  letter-spacing: .045em;
+  line-height: 1;
+}
+
+.gift-card__seal {
+  position: absolute;
+  right: 9%;
+  bottom: 19%;
+  width: 29%;
+  height: 48%;
+  color: #c0e8ff;
+  opacity: .74;
+  filter: drop-shadow(0 0 .45rem #599bc5);
+}
+
+.gift-card__caption {
+  width: 62%;
+  color: #ffe1af;
+  font-size: clamp(.75rem, 1.55vw, 1.15rem);
+  font-weight: 670;
+  line-height: 1.16;
+}
+
+@keyframes gift-reflection {
+  0%, 62% { transform: translateX(-110%); }
+  87%, 100% { transform: translateX(110%); }
+}
+
+@media (min-width: 760px) {
+  .gift-stage--certificate { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gift-card::after, .gift-amounts a { animation: none; transition: none; }
+  .gift-amounts a:hover { transform: none; }
+}

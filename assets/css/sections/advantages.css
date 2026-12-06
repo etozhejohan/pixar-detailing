@@ -1,0 +1,237 @@
+/* =====================================================================
+   «Почему к нам возвращаются»: бенто из лаковых плиток.
+   Плитка: тёмная краска, светлая кромка сверху (как блик на ребре панели),
+   иконка как подсвеченный индикатор. При наведении по плитке проходит блик
+   (data-sheen из общего набора эффектов), индикатор загорается, блик на кромке
+   следует за курсором. На телефоне индикатор загорается у плитки в центре экрана.
+   ===================================================================== */
+
+.s-advantages .adv__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+/* ---------- Плитка ---------- */
+.s-advantages .adv-tile {
+  --tile-cut: 14px;
+  --mx: 50%;
+  --mxn: .5;
+  --rim: .55;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--s-4);
+  row-gap: var(--s-5);
+  padding: 20px;
+  /* кромка: светлее сверху, к низу почти гаснет */
+  background: linear-gradient(180deg, rgba(234, 242, 255, .2), rgba(234, 242, 255, .07) 34%, rgba(234, 242, 255, .045));
+  clip-path: polygon(var(--tile-cut) 0, 100% 0, 100% calc(100% - var(--tile-cut)), calc(100% - var(--tile-cut)) 100%, 0 100%, 0 var(--tile-cut));
+}
+/* лаковая поверхность внутри кромки */
+.s-advantages .adv-tile__rim {
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  clip-path: polygon(var(--tile-cut) 0, 100% 0, 100% calc(100% - var(--tile-cut)), calc(100% - var(--tile-cut)) 100%, 0 100%, 0 var(--tile-cut));
+  background:
+    /* яркая линия по верхней кромке с «горячей точкой» */
+    linear-gradient(90deg, transparent calc(var(--mx) - 42%), rgba(234, 242, 255, .9) var(--mx), transparent calc(var(--mx) + 42%)) 0 0 / 100% 1px no-repeat,
+    /* свет, стекающий с кромки на панель */
+    radial-gradient(ellipse 60% 140px at var(--mx) 0, rgba(234, 242, 255, .085), transparent),
+    linear-gradient(180deg, var(--c-paint-2), var(--c-paint-1) 55%, color-mix(in srgb, var(--c-paint-1) 70%, var(--c-ink)));
+  opacity: 1;
+}
+.s-advantages .adv-tile__rim::after {
+  /* усиление кромки при наведении: отдельный слой, чтобы анимировать только прозрачность */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent calc(var(--mx) - 30%), var(--c-led) var(--mx), transparent calc(var(--mx) + 30%)) 0 0 / 100% 1px no-repeat,
+    radial-gradient(ellipse 45% 110px at var(--mx) 0, color-mix(in srgb, var(--c-ice) 13%, transparent), transparent);
+  opacity: 0;
+  transition: opacity .45s var(--ease-out);
+}
+
+/* ---------- Индикатор с иконкой ---------- */
+.s-advantages .adv-tile__led {
+  --led-size: 44px;
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: var(--led-size);
+  height: var(--led-size);
+  color: var(--c-steel);
+  background:
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c-ice) 0%, transparent), transparent 72%),
+    rgba(7, 11, 18, .6);
+  box-shadow: inset 0 0 0 1px var(--c-line), inset 0 1px 0 rgba(234, 242, 255, .1);
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  transition: color .35s var(--ease-out), background .45s var(--ease-out), box-shadow .45s var(--ease-out);
+}
+.s-advantages .adv-tile__led .icon {
+  width: 22px;
+  height: 22px;
+  transition: filter .45s var(--ease-out);
+}
+
+/* ---------- Текст ---------- */
+.s-advantages .adv-tile__body {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  align-self: center;
+}
+.s-advantages .adv-tile__title {
+  font-size: var(--fs-lg);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+.s-advantages .adv-tile__text {
+  margin-top: 6px;
+  max-width: 46ch;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  color: var(--c-steel);
+}
+
+/* ---------- Крупная плитка ---------- */
+.s-advantages .adv-tile--hero {
+  --tile-cut: 22px;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: space-between;
+  min-height: 340px;
+  padding: clamp(24px, 3.4vw, 48px);
+}
+.s-advantages .adv-tile--hero .adv-tile__led { --led-size: 72px; }
+.s-advantages .adv-tile--hero .adv-tile__led .icon { width: 36px; height: 36px; }
+.s-advantages .adv-tile--hero .adv-tile__body { align-self: end; }
+.s-advantages .adv-tile--hero .adv-tile__title {
+  font-family: var(--f-display);
+  font-size: clamp(2.375rem, 1.7rem + 2.4vw, 3.75rem);
+  font-weight: 800;
+  line-height: .95;
+  letter-spacing: -.005em;
+  max-width: 14ch;
+}
+.s-advantages .adv-tile--hero .adv-tile__text {
+  margin-top: var(--s-4);
+  font-size: var(--fs-md);
+  max-width: 42ch;
+}
+
+/* отражение шестигранного потолка студии в лаке */
+.s-advantages .adv-tile__hexes {
+  position: absolute;
+  z-index: 1;
+  top: -6%;
+  right: -8%;
+  width: 78%;
+  height: 78%;
+  perspective: 560px;
+  pointer-events: none;
+  -webkit-mask-image: radial-gradient(ellipse 62% 70% at 62% 22%, #000 0, rgba(0, 0, 0, .5) 45%, transparent 78%);
+  mask-image: radial-gradient(ellipse 62% 70% at 62% 22%, #000 0, rgba(0, 0, 0, .5) 45%, transparent 78%);
+}
+.s-advantages .adv-tile__hexes > span {
+  position: absolute;
+  inset: -40% -30% -10% -30%;
+  transform-origin: 50% 0;
+  transform: rotateX(58deg) rotateZ(-9deg) translate3d(calc((var(--mxn) - .5) * -28px), 0, 0);
+  background: linear-gradient(170deg, var(--c-led) 10%, color-mix(in srgb, var(--c-ice) 85%, transparent) 45%, transparent 80%);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='34.64' viewBox='0 0 60 34.64'%3E%3Cpath d='M0 17.32L10 34.64H30L40 17.32L30 0H10ZM40 17.32H60' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E") 0 0 / 78px 45px repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='34.64' viewBox='0 0 60 34.64'%3E%3Cpath d='M0 17.32L10 34.64H30L40 17.32L30 0H10ZM40 17.32H60' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3C/svg%3E") 0 0 / 78px 45px repeat;
+  opacity: .3;
+  transition: opacity .6s var(--ease-out), transform .9s var(--ease-out);
+}
+
+/* ---------- Наведение и «подсветка» на сенсорных экранах ---------- */
+.s-advantages .adv-tile.is-lit .adv-tile__rim::after { opacity: 1; }
+.s-advantages .adv-tile.is-lit .adv-tile__led {
+  color: var(--c-led);
+  background:
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c-ice) 26%, transparent), transparent 72%),
+    rgba(7, 11, 18, .6);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-ice) 45%, transparent), inset 0 1px 0 rgba(234, 242, 255, .25);
+}
+.s-advantages .adv-tile.is-lit .adv-tile__led .icon {
+  filter: drop-shadow(0 0 3px color-mix(in srgb, var(--c-ice) 95%, transparent)) drop-shadow(0 0 9px color-mix(in srgb, var(--c-ice) 55%, transparent));
+}
+.s-advantages .adv-tile--hero.is-lit .adv-tile__hexes > span { opacity: .46; }
+@media (hover: hover) and (pointer: fine) {
+  .s-advantages .adv-tile:hover .adv-tile__rim::after { opacity: 1; }
+  .s-advantages .adv-tile:hover .adv-tile__led {
+    color: var(--c-led);
+    background:
+      radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c-ice) 26%, transparent), transparent 72%),
+      rgba(7, 11, 18, .6);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-ice) 45%, transparent), inset 0 1px 0 rgba(234, 242, 255, .25);
+  }
+  .s-advantages .adv-tile:hover .adv-tile__led .icon {
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--c-ice) 95%, transparent)) drop-shadow(0 0 9px color-mix(in srgb, var(--c-ice) 55%, transparent));
+  }
+  .s-advantages .adv-tile--hero:hover .adv-tile__hexes > span { opacity: .46; }
+}
+
+/* ---------- Планшет: две колонки ---------- */
+@media (min-width: 700px) and (max-width: 1099.98px) {
+  .s-advantages .adv__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .s-advantages .adv-tile { padding: 26px; }
+  .s-advantages .adv-tile--hero,
+  .s-advantages .adv-tile--wide-md { grid-column: 1 / -1; }
+  .s-advantages .adv-tile:not(.adv-tile--hero):not(.adv-tile--wide-md) {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+  .s-advantages .adv-tile:not(.adv-tile--hero):not(.adv-tile--wide-md) .adv-tile__body { align-self: start; }
+  .s-advantages .adv-tile--hero { min-height: 380px; }
+}
+
+/* ---------- Десктоп: 12 колонок, иерархия размеров ---------- */
+@media (min-width: 1100px) {
+  .s-advantages .adv__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: minmax(184px, auto);
+    gap: 16px;
+  }
+  .s-advantages .adv-tile { padding: 30px 32px; }
+  .s-advantages .adv-tile--hero { grid-column: span 7; grid-row: span 2; min-height: 0; padding: 44px 48px; }
+  .s-advantages .adv-tile--hero.adv-tile--flat { grid-row: span 1; min-height: 340px; }
+  .s-advantages .adv-tile--hero.adv-tile--solo { grid-column: 1 / -1; grid-row: span 1; min-height: 340px; }
+  .s-advantages .adv-tile--side { grid-column: span 5; }
+  .s-advantages .adv-tile--third { grid-column: span 4; }
+  .s-advantages .adv-tile--half { grid-column: span 6; }
+  .s-advantages .adv-tile--full { grid-column: 1 / -1; }
+
+  /* широкие плитки: индикатор слева, текст справа; узкие: индикатор сверху */
+  .s-advantages .adv-tile--side,
+  .s-advantages .adv-tile--half,
+  .s-advantages .adv-tile--full {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    column-gap: var(--s-5);
+  }
+  .s-advantages .adv-tile--side .adv-tile__body,
+  .s-advantages .adv-tile--half .adv-tile__body,
+  .s-advantages .adv-tile--full .adv-tile__body { align-self: center; }
+  .s-advantages .adv-tile--side .adv-tile__led,
+  .s-advantages .adv-tile--half .adv-tile__led,
+  .s-advantages .adv-tile--full .adv-tile__led { --led-size: 56px; }
+  .s-advantages .adv-tile--side .adv-tile__led .icon,
+  .s-advantages .adv-tile--half .adv-tile__led .icon,
+  .s-advantages .adv-tile--full .adv-tile__led .icon { width: 26px; height: 26px; }
+  .s-advantages .adv-tile--third { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .s-advantages .adv-tile--third .adv-tile__body { align-self: start; }
+}
+
+/* ---------- Печать ---------- */
+@media print {
+  .s-advantages .adv-tile__hexes { display: none; }
+}

@@ -1,0 +1,485 @@
+/* =====================================================================
+   Блок «До и после» (A09).
+   Сравнение через слайдер: разделитель как светодиодная полоса студии,
+   ручка как шестигранная лампа. Слева «до» (тусклый лак рассеивает свет),
+   справа «после» (глянец даёт чёткий блик).
+   Положение задаёт одна переменная --ba-p (0–100) на .ba-stage.
+   ===================================================================== */
+
+.s-beforeafter {
+  --ba-inset: clamp(10px, 1.6vw, 16px);
+  --ba-cut: var(--cut);
+}
+
+/* ---------- Раскладка ---------- */
+.s-beforeafter .ba-layout {
+  display: grid;
+  gap: var(--s-5);
+}
+.s-beforeafter .ba-head { margin-bottom: var(--s-3); }
+
+@media (min-width: 1100px) {
+  .s-beforeafter .ba-layout {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    column-gap: var(--s-6);
+    row-gap: var(--s-6);
+  }
+  .s-beforeafter .ba-head { grid-column: 1 / span 4; grid-row: 1; margin: 0; align-self: start; }
+  .s-beforeafter .ba-viewer {
+    grid-column: 5 / span 8;
+    grid-row: 1 / span 2;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--header-h) + var(--s-5));
+  }
+  .s-beforeafter .ba-tabs,
+  .s-beforeafter .ba-solo { grid-column: 1 / span 4; grid-row: 2; align-self: end; }
+}
+
+/* ---------- Сцена ---------- */
+.s-beforeafter .ba-viewer { position: relative; min-width: 0; }
+.s-beforeafter .ba-stage {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--c-paint-1);
+  clip-path: polygon(var(--ba-cut) 0, 100% 0, 100% calc(100% - var(--ba-cut)), calc(100% - var(--ba-cut)) 100%, 0 100%, 0 var(--ba-cut));
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: ew-resize;
+}
+@media (min-width: 640px) {
+  .s-beforeafter .ba-stage { aspect-ratio: 16 / 10; }
+}
+/* Тонкая кромка света по периметру, как фаска на кузове */
+.s-beforeafter .ba-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 rgba(234, 242, 255, .2), inset 0 0 0 1px rgba(234, 242, 255, .07);
+}
+
+.s-beforeafter .ba-pair { position: absolute; inset: 0; margin: 0; z-index: 1; }
+.s-beforeafter .ba-layer { position: absolute; inset: 0; overflow: hidden; }
+.s-beforeafter .ba-layer--before {
+  clip-path: inset(0 calc(100% - var(--ba-p, 50) * 1%) 0 0);
+}
+.s-beforeafter .ba-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.s-beforeafter .ba-pair__cap {
+  position: absolute;
+  left: var(--ba-inset);
+  bottom: var(--ba-inset);
+  z-index: 3;
+  padding: 6px 12px;
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  background: rgba(7, 11, 18, .72);
+}
+.js .s-beforeafter .ba-pair__cap {
+  position: absolute !important;
+  width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+}
+
+/* Смена пары: прячем неактивные, новая проявляется «ракелем» со светлой кромкой */
+.js .s-beforeafter .ba-pair:not(.is-active):not(.is-leaving) { display: none; }
+.js .s-beforeafter .ba-pair.is-pending { visibility: hidden; }
+.js .s-beforeafter .ba-pair.is-entering { z-index: 2; animation: ba-wipe .8s var(--ease-in-out) both; }
+@keyframes ba-wipe {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+.s-beforeafter .ba-sweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -70px;
+  z-index: 3;
+  width: 140px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(234, 242, 255, .12) 30%, rgba(234, 242, 255, .5) 47%, var(--c-led) 50%, rgba(234, 242, 255, .5) 53%, rgba(234, 242, 255, .12) 70%, transparent);
+  mix-blend-mode: screen;
+}
+.s-beforeafter .ba-stage.is-wiping .ba-sweep { animation: ba-sweep .8s var(--ease-in-out) both; }
+@keyframes ba-sweep {
+  0% { opacity: 0; transform: translate3d(0, 0, 0); }
+  12% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(100cqw, 0, 0); }
+}
+
+/* ---------- Иллюстрации-заглушки ---------- */
+.s-beforeafter .ba-ph { position: absolute; inset: 0; color: var(--c-led); }
+.s-beforeafter .ba-ph svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* «До»: тусклый, серый, без глубины */
+.s-beforeafter .ba-ph--before .ba-ph__base { filter: saturate(.25) brightness(.78) contrast(.88); }
+.s-beforeafter .ba-ph--before.ba-ph--glass .ba-ph__base { filter: sepia(.5) saturate(.55) brightness(.8) contrast(.85); }
+.s-beforeafter .ba-ph--before .ba-ph__fx { opacity: .95; }
+/* «После»: насыщенный глубокий лак */
+.s-beforeafter .ba-ph--after .ba-ph__base { filter: saturate(1.25) contrast(1.08); }
+.s-beforeafter .ba-ph__cap {
+  position: absolute;
+  bottom: var(--ba-inset);
+  z-index: 1;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--c-steel);
+  white-space: nowrap;
+}
+.s-beforeafter .ba-ph--before .ba-ph__cap { left: var(--ba-inset); }
+.s-beforeafter .ba-ph--after .ba-ph__cap { right: var(--ba-inset); }
+
+/* ---------- Метки «До» и «После» (прозрачность считает JS у краёв) ---------- */
+.s-beforeafter .ba-label {
+  position: absolute;
+  top: var(--ba-inset);
+  z-index: 3;
+  padding: 3px 12px 5px;
+  font-family: var(--f-display);
+  font-size: clamp(1.125rem, 1rem + .5vw, 1.375rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: .01em;
+  color: var(--c-led);
+  background: rgba(7, 11, 18, .68);
+  box-shadow: inset 0 1px 0 rgba(234, 242, 255, .14);
+  clip-path: polygon(var(--cut-sm) 0, 100% 0, 100% calc(100% - var(--cut-sm)), calc(100% - var(--cut-sm)) 100%, 0 100%, 0 var(--cut-sm));
+  pointer-events: none;
+  will-change: opacity;
+}
+.s-beforeafter .ba-label--before { left: var(--ba-inset); }
+.s-beforeafter .ba-label--after { right: var(--ba-inset); }
+
+/* ---------- Светодиодная полоса ---------- */
+.s-beforeafter .ba-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 4;
+  width: 0;
+  pointer-events: none;
+  transform: translate3d(calc(var(--ba-p, 50) * 1cqw), 0, 0);
+  will-change: transform;
+}
+@supports not (width: 1cqw) {
+  .s-beforeafter .ba-bar { left: calc(var(--ba-p, 50) * 1%); transform: none; }
+}
+.s-beforeafter .ba-bar__tube {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -2px;
+  width: 4px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(234, 242, 255, .55), var(--c-led) 9%, var(--c-led) 91%, rgba(234, 242, 255, .55));
+  box-shadow:
+    0 0 4px rgba(234, 242, 255, .95),
+    0 0 16px rgba(234, 242, 255, .5),
+    0 0 44px rgba(143, 216, 255, .3);
+  transition: box-shadow var(--t-med) var(--ease-out);
+}
+/* Торцевые заглушки светильника */
+.s-beforeafter .ba-bar__tube::before,
+.s-beforeafter .ba-bar__tube::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  width: 8px;
+  height: 18px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--c-paint-3), var(--c-steel-2) 50%, var(--c-paint-3));
+}
+.s-beforeafter .ba-bar__tube::before { top: 0; }
+.s-beforeafter .ba-bar__tube::after { bottom: 0; }
+
+/* Засветка: на тусклом лаке свет рассеивается широко, на глянце блик узкий и чёткий */
+.s-beforeafter .ba-bar__spill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  mix-blend-mode: screen;
+  transition: opacity var(--t-med) var(--ease-out);
+}
+.s-beforeafter .ba-bar__spill--l {
+  right: 0;
+  width: clamp(70px, 24cqw, 240px);
+  background: linear-gradient(270deg, rgba(234, 242, 255, .16), rgba(234, 242, 255, .06) 35%, transparent);
+}
+.s-beforeafter .ba-bar__spill--r {
+  left: 0;
+  width: clamp(18px, 4cqw, 44px);
+  background: linear-gradient(90deg, rgba(234, 242, 255, .3), rgba(143, 216, 255, .08) 45%, transparent);
+}
+
+/* ---------- Шестигранная ручка ---------- */
+.s-beforeafter .ba-grip {
+  position: absolute;
+  top: 50%;
+  left: -32px;
+  width: 64px;
+  height: 64px;
+  margin-top: -32px;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+  border-radius: 50%;
+}
+.s-beforeafter .ba-grip__svg {
+  width: 64px;
+  height: 64px;
+  overflow: visible;
+  filter: drop-shadow(0 0 6px rgba(234, 242, 255, .45));
+  transition: transform var(--t-fast) var(--ease-out), filter var(--t-med);
+}
+.s-beforeafter .ba-grip__s1 { stop-color: var(--c-paint-3); }
+.s-beforeafter .ba-grip__s2 { stop-color: var(--c-ink); }
+.s-beforeafter .ba-grip__hex {
+  fill: url(#ba-grip-fill);
+  stroke: var(--c-led);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  transition: stroke var(--t-fast);
+}
+.s-beforeafter .ba-grip__gloss {
+  fill: none;
+  stroke: rgba(234, 242, 255, .35);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.s-beforeafter .ba-grip__chev {
+  fill: none;
+  stroke: var(--c-led);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.s-beforeafter .ba-grip:hover .ba-grip__svg { transform: scale(1.06); }
+.s-beforeafter .ba-grip:focus-visible .ba-grip__hex { stroke: var(--c-accent); stroke-width: 2.5; }
+.s-beforeafter .ba-grip:focus-visible .ba-grip__svg { filter: drop-shadow(0 0 8px color-mix(in srgb, var(--c-accent) 70%, transparent)); }
+
+.s-beforeafter .ba-stage.is-dragging { cursor: grabbing; }
+.s-beforeafter .ba-stage.is-dragging .ba-grip { cursor: grabbing; }
+.s-beforeafter .ba-stage.is-dragging .ba-grip__svg { transform: scale(1.1); filter: drop-shadow(0 0 10px rgba(234, 242, 255, .7)); }
+.s-beforeafter .ba-stage.is-dragging .ba-bar__tube {
+  box-shadow:
+    0 0 5px rgba(234, 242, 255, 1),
+    0 0 22px rgba(234, 242, 255, .65),
+    0 0 64px rgba(143, 216, 255, .4);
+}
+
+/* ---------- Выбор пары ---------- */
+.s-beforeafter .ba-tabs {
+  display: flex;
+  gap: var(--s-2);
+  margin-inline: calc(var(--gutter) * -1);
+  padding: 4px var(--gutter) 8px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.s-beforeafter .ba-tabs::-webkit-scrollbar { display: none; }
+.s-beforeafter .ba-tab {
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 56px;
+  max-width: 260px;
+  padding: 6px var(--s-4) 6px 8px;
+  color: var(--c-steel);
+  text-align: left;
+  scroll-snap-align: start;
+  transition: color var(--t-fast);
+}
+/* Фон со срезанными углами (сама кнопка не обрезается, фокус виден целиком) */
+.s-beforeafter .ba-tab::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--c-paint-1);
+  box-shadow: inset 0 0 0 1px var(--c-line);
+  clip-path: polygon(var(--cut-sm) 0, 100% 0, 100% calc(100% - var(--cut-sm)), calc(100% - var(--cut-sm)) 100%, 0 100%, 0 var(--cut-sm));
+  transition: background var(--t-med) var(--ease-out), box-shadow var(--t-med);
+}
+/* Светодиодная планка: загорается у выбранной пары */
+.s-beforeafter .ba-tab::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--c-led);
+  box-shadow: 0 0 8px rgba(234, 242, 255, .85), 0 0 22px rgba(143, 216, 255, .4);
+  opacity: 0;
+  transform: scaleY(.2);
+  transition: opacity var(--t-med) var(--ease-out), transform var(--t-med) var(--ease-out);
+}
+.s-beforeafter .ba-tab:hover { color: var(--c-led); }
+.s-beforeafter .ba-tab:hover::after { box-shadow: inset 0 0 0 1px var(--c-line-strong); }
+.s-beforeafter .ba-tab[aria-selected="true"] { color: var(--c-led); }
+.s-beforeafter .ba-tab[aria-selected="true"]::after {
+  background: linear-gradient(90deg, rgba(234, 242, 255, .09), rgba(234, 242, 255, .02) 70%), var(--c-paint-1);
+  box-shadow: inset 0 0 0 1px var(--c-line-strong);
+}
+.s-beforeafter .ba-tab[aria-selected="true"]::before { opacity: 1; transform: none; }
+.s-beforeafter .ba-tab:focus-visible { outline-offset: 2px; }
+.s-beforeafter .ba-tab__title {
+  font-weight: 650;
+  font-size: var(--fs-sm);
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Миниатюра пары: «после» целиком, «до» отрезано по диагонали, между ними светлая линия */
+.s-beforeafter .ba-tab__thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--c-paint-2);
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+.s-beforeafter .ba-tab__img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.s-beforeafter .ba-tab__img--before {
+  clip-path: polygon(0 0, 55% 0, 45% 100%, 0 100%);
+  filter: saturate(.85);
+}
+.s-beforeafter .ba-tab__img--ph { background: linear-gradient(135deg, var(--c-paint-3), var(--c-paint-1)); }
+.s-beforeafter .ba-tab__thumb::after {
+  content: "";
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: calc(50% - 1px);
+  width: 2px;
+  background: var(--c-led);
+  box-shadow: 0 0 6px rgba(234, 242, 255, .9);
+  transform: rotate(9deg);
+  opacity: .55;
+  transition: opacity var(--t-med);
+}
+.s-beforeafter .ba-tab[aria-selected="true"] .ba-tab__thumb::after,
+.s-beforeafter .ba-tab:hover .ba-tab__thumb::after { opacity: 1; }
+
+/* Миниатюры для примеров: слева тусклый лак (круги царапин, пятна, грязь), справа глубокий глянец с бликом.
+   Граница по диагонали 99deg совпадает с наклоном светлой линии (9deg). */
+.s-beforeafter .ba-tab__thumb--ph {
+  --ba-th-after: color-mix(in srgb, var(--c-accent) 10%, var(--c-paint-3));
+  --ba-th-before:
+    repeating-radial-gradient(circle at 24% 34%, rgba(234, 242, 255, .2) 0 1px, transparent 1.5px 4px),
+    radial-gradient(circle at 24% 34%, rgba(234, 242, 255, .45), transparent 40%),
+    linear-gradient(160deg, var(--c-steel-2), var(--c-paint-2));
+  background:
+    linear-gradient(99deg, transparent 0 73%, rgba(234, 242, 255, .3) 76%, transparent 79%),
+    linear-gradient(99deg, transparent 0 50%, var(--ba-th-after) 50%, var(--c-ink) 100%),
+    var(--ba-th-before);
+}
+.s-beforeafter .ba-tab__thumb--interior {
+  --ba-th-after: color-mix(in srgb, var(--c-accent) 22%, var(--c-paint-2));
+  --ba-th-before:
+    radial-gradient(ellipse 26% 20% at 18% 64%, rgba(5, 8, 13, .65), transparent),
+    radial-gradient(ellipse 18% 15% at 34% 28%, rgba(5, 8, 13, .55), transparent),
+    linear-gradient(160deg, color-mix(in srgb, var(--c-accent) 12%, var(--c-steel-2)), var(--c-paint-2));
+}
+.s-beforeafter .ba-tab__thumb--glass {
+  --ba-th-after: color-mix(in srgb, var(--c-ice) 22%, var(--c-paint-2));
+  --ba-th-before:
+    radial-gradient(circle at 26% 40%, rgba(234, 242, 255, .4), transparent 50%),
+    linear-gradient(160deg, color-mix(in srgb, var(--c-accent) 20%, var(--c-steel-2)), var(--c-paint-2));
+}
+.s-beforeafter .ba-tab__thumb--wash {
+  --ba-th-after: color-mix(in srgb, var(--c-ice) 16%, var(--c-paint-3));
+  --ba-th-before:
+    radial-gradient(circle at 30% 60%, rgba(5, 8, 13, .75) 0 1.2px, transparent 1.8px) 0 0 / 7px 8px,
+    linear-gradient(180deg, var(--c-steel-2), var(--c-paint-2));
+}
+
+.s-beforeafter .ba-solo {
+  font-family: var(--f-display);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--c-led);
+}
+
+@media (min-width: 1100px) {
+  .s-beforeafter .ba-tabs {
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .s-beforeafter .ba-tab {
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: var(--s-4);
+    min-height: 76px;
+    max-width: none;
+    padding: 8px var(--s-4) 8px 10px;
+  }
+  .s-beforeafter .ba-tab__title { font-size: var(--fs-md); }
+}
+
+/* ---------- Без JS: все пары друг под другом, разделение 50/50 ---------- */
+.no-js .s-beforeafter .ba-stage { aspect-ratio: auto; overflow: visible; clip-path: none; cursor: auto; display: grid; gap: var(--s-4); }
+.no-js .s-beforeafter .ba-stage::after,
+.no-js .s-beforeafter .ba-bar,
+.no-js .s-beforeafter .ba-label,
+.no-js .s-beforeafter .ba-sweep,
+.no-js .s-beforeafter .ba-tabs { display: none; }
+.no-js .s-beforeafter .ba-pair { position: relative; inset: auto; aspect-ratio: 16 / 10; overflow: hidden; }
+.no-js .s-beforeafter .ba-pair::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 1px);
+  z-index: 2;
+  width: 2px;
+  background: var(--c-led);
+}
+
+/* ---------- Уменьшение движения ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .s-beforeafter .ba-stage.is-wiping .ba-sweep,
+  .js .s-beforeafter .ba-pair.is-entering { animation: none; }
+}

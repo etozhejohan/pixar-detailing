@@ -1,0 +1,94 @@
+.pd-marquee {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border-block: 1px solid #d5e7ff16;
+  background: linear-gradient(90deg, #0d1421, #0b111c 66%, #111a29);
+  color: #d3deec;
+  scroll-margin-block-start: 5.25rem;
+}
+
+.pd-marquee__viewport {
+  overflow: auto hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #9babbe55 transparent;
+}
+
+.pd-marquee__viewport:focus-visible { outline-offset: -3px; }
+.pd-marquee__track { display: flex; width: 100%; }
+
+.pd-marquee__items {
+  display: flex;
+  flex: 0 0 auto;
+  width: max-content;
+  min-width: 100%;
+  align-items: center;
+  justify-content: center;
+  column-gap: clamp(1.35rem, 3vw, 3rem);
+  padding: .95rem clamp(1.35rem, 3vw, 3rem) .95rem var(--gutter, 1rem);
+  margin: 0;
+  list-style: none;
+}
+
+.pd-marquee__item {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: clamp(1.35rem, 3vw, 3rem);
+  font-size: .85rem;
+  line-height: 1.4;
+  font-weight: 690;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pd-marquee__item::after {
+  content: '';
+  width: .32rem;
+  height: .32rem;
+  border-radius: 1px;
+  background: var(--c-accent, #ffb547);
+  box-shadow: 0 0 .65rem var(--c-accent, #ffb547);
+  transform: rotate(45deg);
+}
+
+.pd-marquee__item:last-child::after { display: none; }
+.pd-marquee.is-marquee-running .pd-marquee__item:last-child::after { display: block; }
+.pd-marquee:not(.is-marquee-running) .pd-marquee__clone { display: none; }
+
+.pd-marquee__control {
+  display: grid;
+  width: 3rem;
+  min-height: 2.85rem;
+  align-self: stretch;
+  place-items: center;
+  border: 0;
+  border-inline-start: 1px solid #d5e7ff26;
+  background: #111a29;
+  color: #c2d0e3;
+  cursor: pointer;
+}
+
+.pd-marquee__control:hover { color: var(--c-accent, #ffb547); }
+.pd-marquee__control:focus-visible { outline-offset: -3px; }
+.pd-marquee__control[hidden], .pd-marquee__pause, .pd-marquee.is-marquee-running .pd-marquee__play { display: none; }
+.pd-marquee.is-marquee-running .pd-marquee__pause { display: block; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pd-marquee.is-marquee-running .pd-marquee__viewport { overflow: clip; }
+  .pd-marquee.is-marquee-running .pd-marquee__track {
+    animation: pd-marquee-slide var(--marquee-duration, 35s) linear infinite;
+    animation-play-state: paused;
+  }
+  .pd-marquee.is-marquee-running.is-marquee-visible .pd-marquee__track { animation-play-state: running; }
+}
+
+@media (hover: hover) {
+  .pd-marquee.is-marquee-running.is-marquee-visible .pd-marquee__viewport:hover .pd-marquee__track { animation-play-state: paused; }
+}
+
+@keyframes pd-marquee-slide {
+  to { transform: translateX(var(--marquee-distance, 0)); }
+}

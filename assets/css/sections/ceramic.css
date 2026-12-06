@@ -1,0 +1,255 @@
+/* =====================================================================
+   Блок «Керамика: капли скатываются сами» (A07)
+   Слева узкая колонка текста, справа большая лаковая панель капота
+   со скошенной передней кромкой; панель уходит за правый край экрана.
+   Капли рисует assets/js/sections/ceramic.js на <canvas>.
+   ===================================================================== */
+
+.s-ceramic {
+  /* Скос левого верхнего угла: передняя кромка капота */
+  --cer-cut-x: clamp(64px, 10vw, 176px);
+  --cer-cut-y: clamp(40px, 5.6vw, 100px);
+  --cer-cut-s: var(--cut);
+  --cer-h: clamp(540px, 76vh, 780px);
+  --cer-shape: polygon(var(--cer-cut-x) 0, 100% 0, 100% 100%, var(--cer-cut-s) 100%, 0 calc(100% - var(--cer-cut-s)), 0 var(--cer-cut-y));
+  overflow-x: clip;
+  isolation: isolate;
+}
+
+.s-ceramic .ceramic__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "head  stage"
+    "offer stage";
+  column-gap: clamp(32px, 4.4vw, 80px);
+  row-gap: var(--s-7);
+}
+
+/* ---------- Текст ---------- */
+.s-ceramic .ceramic__head {
+  grid-area: head;
+  display: grid;
+  gap: var(--s-5);
+  align-content: start;
+  padding-top: clamp(0px, 2vw, 24px);
+}
+.s-ceramic .ceramic__title {
+  font-size: clamp(2.75rem, 1.15rem + 3.6vw, 5.5rem);
+  max-width: 9.5em;
+}
+.s-ceramic .ceramic__lead {
+  color: var(--c-steel);
+  font-size: clamp(1.0625rem, .96rem + .3vw, 1.25rem);
+  line-height: 1.5;
+  max-width: 34ch;
+}
+.s-ceramic .ceramic__lead p + p { margin-top: var(--s-3); }
+
+/* ---------- Цена и кнопка ---------- */
+.s-ceramic .ceramic__offer {
+  grid-area: offer;
+  align-self: end;
+  display: grid;
+  justify-items: start;
+  gap: var(--s-5);
+  padding-top: var(--s-5);
+  position: relative;
+}
+/* тонкая линия света над ценой: короткий блик, а не рамка */
+.s-ceramic .ceramic__offer::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 0;
+  width: min(100%, 320px);
+  height: 1px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c-led) 55%, transparent), color-mix(in srgb, var(--c-ice) 18%, transparent) 45%, transparent);
+}
+.s-ceramic .ceramic__price { display: grid; gap: var(--s-2); margin: 0; }
+.s-ceramic .ceramic__price-label {
+  color: var(--c-steel);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  line-height: 1.35;
+  max-width: 28ch;
+}
+.s-ceramic .ceramic__price-value {
+  font-family: var(--f-display);
+  font-size: clamp(2.5rem, 1.7rem + 2.2vw, 3.75rem);
+  font-weight: 800;
+  line-height: .95;
+  letter-spacing: -.005em;
+  color: var(--c-led);
+}
+.s-ceramic .ceramic__price-value .price__from {
+  font-family: var(--f-text);
+  font-size: .36em;
+  font-weight: 500;
+  letter-spacing: 0;
+  vertical-align: .55em;
+}
+.s-ceramic .ceramic__price-value .rub { font-size: .62em; font-weight: 600; }
+.s-ceramic .ceramic__price-value .price--empty {
+  font-family: var(--f-text);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  color: var(--c-led);
+}
+
+/* ---------- Сцена: панель капота ---------- */
+.s-ceramic .ceramic__stage {
+  grid-area: stage;
+  position: relative;
+  min-width: 0;
+  /* до правого края окна */
+  margin-right: calc((100vw - min(100vw - 2 * var(--gutter), var(--container))) / -2);
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* мягкий свет студии над кромкой капота */
+.s-ceramic .ceramic__stage::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 6%; right: 0;
+  top: -18%;
+  height: 46%;
+  background: radial-gradient(60% 70% at 46% 100%, color-mix(in srgb, var(--c-ice) 13%, transparent), transparent 72%);
+  pointer-events: none;
+}
+
+/* рамка 1px: светлый край капота (фон рамки виден по контуру) */
+.s-ceramic .ceramic__frame {
+  position: relative;
+  height: var(--cer-h);
+  padding: 1px 0 1px 1px;
+  clip-path: var(--cer-shape);
+  background:
+    linear-gradient(172deg,
+      color-mix(in srgb, var(--c-led) 70%, transparent) 0%,
+      color-mix(in srgb, var(--c-ice) 30%, transparent) 14%,
+      color-mix(in srgb, var(--c-led) 7%, transparent) 42%,
+      color-mix(in srgb, var(--c-led) 12%, transparent) 100%);
+}
+.s-ceramic .ceramic__panel {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  clip-path: var(--cer-shape);
+  /* запасной лак без JS и до первого кадра */
+  background:
+    radial-gradient(70% 45% at 30% 8%, color-mix(in srgb, var(--c-ice) 14%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--c-paint-3) 82%, var(--c-ice)) 0%, var(--c-paint-3) 16%, var(--c-paint-2) 48%, var(--c-ink) 100%);
+}
+.s-ceramic .ceramic__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.s-ceramic .ceramic__canvas:active { cursor: grabbing; }
+
+/* лёгкий верхний блик лака поверх капель (стекло лака ближе к зрителю) */
+.s-ceramic .ceramic__glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--c-led) 7%, transparent), transparent 22%),
+    linear-gradient(90deg, transparent 70%, color-mix(in srgb, var(--c-ink) 55%, transparent) 100%);
+}
+
+/* ---------- Подсказка ---------- */
+.s-ceramic .ceramic__hint {
+  position: absolute;
+  left: clamp(16px, 2.6vw, 40px);
+  bottom: clamp(16px, 2.6vw, 36px);
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+  pointer-events: none;
+  transition: opacity .7s var(--ease-out), transform .7s var(--ease-out);
+}
+.s-ceramic .ceramic__hint-line {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 9px 16px 9px 12px;
+  font-size: var(--fs-sm);
+  font-weight: 550;
+  line-height: 1.3;
+  color: var(--c-led);
+  background: color-mix(in srgb, var(--c-ink) 72%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--c-led) 14%, transparent);
+  clip-path: polygon(var(--cut-sm) 0, 100% 0, 100% calc(100% - var(--cut-sm)), calc(100% - var(--cut-sm)) 100%, 0 100%, 0 var(--cut-sm));
+}
+.s-ceramic .ceramic__hint-icon { width: 18px; height: 18px; color: var(--c-ice); }
+.s-ceramic .ceramic__hint-line + .ceramic__hint-line { opacity: .82; }
+.s-ceramic.is-played .ceramic__hint { opacity: 0; transform: translateY(10px); }
+
+/* какая подсказка видна: курсор или палец */
+.s-ceramic [data-hint="touch"] { display: none; }
+.is-touch .s-ceramic [data-hint="touch"] { display: flex; }
+.is-touch .s-ceramic [data-hint="pointer"] { display: none; }
+/* без JS и при уменьшении движения капот не интерактивный */
+.no-js .s-ceramic .ceramic__hint,
+.is-reduced-motion .s-ceramic .ceramic__hint { display: none; }
+.no-js .s-ceramic .ceramic__canvas,
+.is-reduced-motion .s-ceramic .ceramic__canvas { cursor: default; }
+
+/* ---------- Планшет ---------- */
+@media (max-width: 1180px) {
+  .s-ceramic .ceramic__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+}
+
+/* ---------- Телефон и узкий планшет: одна колонка, панель во всю ширину ---------- */
+@media (max-width: 899px) {
+  .s-ceramic {
+    --cer-cut-x: clamp(48px, 15vw, 96px);
+    --cer-cut-y: clamp(28px, 8vw, 56px);
+    --cer-h: clamp(400px, 122vw, 640px);
+  }
+  .s-ceramic .ceramic__grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: "head" "stage" "offer";
+    row-gap: var(--s-6);
+  }
+  .s-ceramic .ceramic__head { padding-top: 0; }
+  .s-ceramic .ceramic__title { max-width: 11em; }
+  .s-ceramic .ceramic__lead { max-width: var(--measure); }
+  .s-ceramic .ceramic__stage { margin-inline: calc(var(--gutter) * -1); }
+  .s-ceramic .ceramic__frame { padding: 1px 0; }
+  .s-ceramic .ceramic__stage::before { left: 0; top: -12%; height: 40%; }
+  .s-ceramic .ceramic__offer {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: var(--s-4);
+  }
+  .s-ceramic .ceramic__hint-line { font-size: var(--fs-xs); padding: 8px 12px 8px 10px; }
+}
+@media (max-width: 899px) and (min-width: 560px) {
+  .s-ceramic .ceramic__offer {
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    align-items: end;
+  }
+}
+@media (max-width: 420px) {
+  .s-ceramic .ceramic__cta { width: 100%; }
+}
+
+/* ---------- Новый год: на кромке капота лежит иней ---------- */
+.is-newyear .s-ceramic .ceramic__frame {
+  background:
+    linear-gradient(172deg,
+      color-mix(in srgb, var(--c-led) 92%, transparent) 0%,
+      color-mix(in srgb, var(--c-ice) 45%, transparent) 16%,
+      color-mix(in srgb, var(--c-led) 8%, transparent) 44%,
+      color-mix(in srgb, var(--c-led) 12%, transparent) 100%);
+}

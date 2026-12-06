@@ -1,0 +1,278 @@
+.s-configurator .cfg {
+  --cfg-paint: #1f3f8c;
+  --cfg-factory: #2e333b;
+  display: grid;
+  gap: 1px;
+  overflow: hidden;
+  background: var(--c-line-strong);
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--r-2);
+}
+.s-configurator .cfg-defs { position: absolute; overflow: hidden; }
+
+.s-configurator .cfg-stage {
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-width: 0;
+  min-height: clamp(270px, 42vw, 560px);
+  overflow: hidden;
+  background:
+    radial-gradient(80% 47% at 50% 13%, #233042 0%, transparent 76%),
+    radial-gradient(63% 31% at 50% 71%, color-mix(in srgb, var(--cfg-paint) 33%, #111722 67%), transparent 75%),
+    #090e16;
+}
+.s-configurator .cfg-studio { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.s-configurator .cfg-studio > span { position: absolute; pointer-events: none; }
+.s-configurator .cfg-studio__ceiling {
+  top: 0;
+  left: 18%;
+  width: 64%;
+  height: 45%;
+  clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, #bed0e122, transparent 90%);
+}
+.s-configurator .cfg-studio__beam {
+  top: 13%;
+  left: 13%;
+  width: 74%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #dae7f8 46%, #dae7f8 54%, transparent);
+  box-shadow: 0 0 36px 2px #b6d6f028;
+}
+.s-configurator .cfg-studio__floor {
+  z-index: -1;
+  top: 70%;
+  left: -45%;
+  width: 190%;
+  height: 150%;
+  transform: perspective(125px) rotateX(42deg);
+  transform-origin: 50% 0;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 14%, #91accb16 14% 14.19%),
+    repeating-linear-gradient(180deg, transparent 0 14%, #91accb18 14% 14.48%),
+    linear-gradient(#1b293b60, #0b111c);
+  mask-image: linear-gradient(#000 12%, transparent 85%);
+}
+.s-configurator .cfg-studio__pool {
+  bottom: 12%;
+  left: 8%;
+  width: 84%;
+  height: 23%;
+  background: radial-gradient(closest-side, #cce4ff22, #cce4ff07 65%, transparent);
+}
+.s-configurator .cfg-studio__line {
+  top: 74%;
+  left: 10%;
+  width: 80%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #b9d1eb75, transparent);
+}
+.s-configurator .cfg-studio__line--far { top: 65%; opacity: .31; }
+.s-configurator .cfg.is-revealed .cfg-studio__beam { animation: cfg-studio-ignite 1.12s var(--ease-out) both; }
+@keyframes cfg-studio-ignite {
+  0% { opacity: .2; transform: scaleX(.24); }
+  56% { opacity: 1; transform: scaleX(1.02); }
+  100% { opacity: .9; transform: none; }
+}
+
+.s-configurator .cfg-car { position: relative; width: min(100%, 950px); }
+.s-configurator .cfg-layer { position: relative; width: 100%; }
+.s-configurator .cfg-layer--wipe { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.s-configurator .car--config { display: block; width: 100%; height: auto; }
+.s-configurator .cfg-layer .car__zone { opacity: 0; }
+.s-configurator .car--gloss .car__shine { opacity: 1; }
+.s-configurator .car--satin .car__shine { opacity: .57; }
+.s-configurator .car--matte .car__shine { opacity: .22; }
+.s-configurator .car--satin .car__reflection { opacity: .25; }
+.s-configurator .car--matte .car__reflection { opacity: .13; }
+.s-configurator .car--config .car__shine { transition: opacity .32s var(--ease-out); }
+.s-configurator .cfg-wipe-line {
+  position: absolute;
+  z-index: 2;
+  top: 20%;
+  bottom: 21%;
+  width: 2px;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(transparent, var(--c-led) 40% 72%, transparent);
+  box-shadow: 0 0 12px 4px #b9e8ff40;
+}
+.s-configurator .cfg-stage__caption {
+  position: absolute;
+  top: var(--s-4);
+  left: var(--s-4);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--c-led);
+  font-size: var(--fs-sm);
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .25s var(--ease-out), visibility .25s;
+}
+.s-configurator .cfg.is-factory .cfg-stage__caption { opacity: 1; visibility: visible; }
+.s-configurator .cfg-stage__dot {
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--c-steel);
+  border-radius: 50%;
+  background: var(--cfg-factory);
+}
+.s-configurator .cfg-compare {
+  position: absolute;
+  right: var(--s-4);
+  bottom: var(--s-4);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: calc(100% - var(--s-4) * 2);
+  padding: 8px 13px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--r-1);
+  background: #0c1421e8;
+  color: var(--c-led);
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.s-configurator .cfg-compare__icon { width: 18px; height: 18px; flex: none; }
+.s-configurator .cfg-compare:hover { border-color: var(--c-steel); }
+.s-configurator .cfg-compare[aria-pressed="true"] { color: var(--c-ink); background: var(--c-led); }
+
+.s-configurator .cfg-panel {
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  gap: clamp(20px, 3vw, 36px);
+  padding: clamp(18px, 3vw, 44px);
+  background: linear-gradient(145deg, #151e2b, var(--c-paint-1) 72%);
+}
+.s-configurator .cfg-now { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.s-configurator .cfg-now__chip { flex: 0 0 39px; --sw: var(--cfg-paint); }
+.s-configurator .cfg-now__text { display: grid; gap: 3px; margin: 0; }
+.s-configurator .cfg-now__name {
+  color: var(--c-led);
+  font-family: var(--f-display);
+  font-size: clamp(1.625rem, 3vw, 2.5rem);
+  font-weight: 760;
+  line-height: .96;
+}
+.s-configurator .cfg-now__finish, .s-configurator .cfg-label { color: var(--c-steel); font-size: var(--fs-sm); }
+.s-configurator .cfg-group { display: grid; gap: 8px; }
+.s-configurator .cfg-swatches {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px 4px;
+}
+.s-configurator .cfg-sw {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  align-content: start;
+  min-width: 0;
+  min-height: 64px;
+  padding: 4px 1px;
+  color: var(--c-steel);
+  border-radius: var(--r-1);
+  text-align: center;
+}
+.s-configurator .cfg-sw__name { font-size: clamp(.625rem, 1vw, .75rem); line-height: 1.2; overflow-wrap: anywhere; }
+.s-configurator .cfg-sw[aria-checked="true"] { color: var(--c-led); }
+.s-configurator .cfg-sw:hover { background: #eaf2ff08; }
+.s-configurator .cfg-hex { width: min(100%, 42px); height: auto; overflow: visible; }
+.s-configurator .cfg-hex__ring { fill: none; stroke: transparent; stroke-width: 1.8; transition: stroke .2s; }
+.s-configurator .cfg-hex__fill { fill: var(--sw); stroke: #edf5ff38; stroke-width: .8; }
+.s-configurator .cfg-hex__sheen { opacity: .2; }
+.s-configurator .cfg-hex__shade { opacity: .21; }
+.s-configurator .cfg-hex__gloss { fill: white; opacity: .17; }
+.s-configurator .cfg-hex__check { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: 0; }
+.s-configurator .cfg-sw.is-light .cfg-hex__check { stroke: #1b2532; }
+.s-configurator .cfg-sw[aria-checked="true"] .cfg-hex__ring { stroke: var(--c-accent); }
+.s-configurator .cfg-sw[aria-checked="true"] .cfg-hex__check { opacity: 1; }
+.s-configurator .cfg-sw:focus-visible,
+.s-configurator .cfg-finish__opt:focus-visible,
+.s-configurator .cfg-compare:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 3px;
+}
+
+.s-configurator .cfg-finish {
+  --cfg-finish-i: 0;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-width: 0;
+  padding: 3px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: var(--r-1);
+  background: #080d15;
+}
+.s-configurator .cfg-finish[data-active="1"] { --cfg-finish-i: 1; }
+.s-configurator .cfg-finish[data-active="2"] { --cfg-finish-i: 2; }
+.s-configurator .cfg-finish__thumb {
+  position: absolute;
+  z-index: -1;
+  inset: 3px auto 3px 3px;
+  width: calc((100% - 6px) / 3);
+  border: 1px solid #eaf2ff26;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #253343, #17212d);
+  transform: translateX(calc(var(--cfg-finish-i) * 100%));
+  transition: transform .33s var(--ease-out);
+}
+.s-configurator .cfg-finish__opt {
+  min-height: 44px;
+  padding: 6px 3px;
+  color: var(--c-steel);
+  font-size: var(--fs-sm);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.s-configurator .cfg-finish__opt[aria-checked="true"] { color: var(--c-led); }
+.s-configurator .cfg-buy { display: grid; justify-items: start; gap: 12px; }
+.s-configurator .cfg-price { display: grid; gap: 3px; margin: 0; }
+.s-configurator .cfg-price__label, .s-configurator .cfg-note { color: var(--c-steel); font-size: var(--fs-sm); }
+.s-configurator .cfg-price__value {
+  color: var(--c-led);
+  font-family: var(--f-display);
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  line-height: 1;
+}
+.s-configurator .cfg-price__value .price__from { color: var(--c-steel); font-size: .64em; font-weight: 550; }
+.s-configurator .cfg-price__value .price--empty { font-family: var(--f-text); font-size: var(--fs-md); }
+.s-configurator .cfg-cta { min-height: 49px; white-space: normal; }
+.s-configurator .cfg-cta__chip {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  background: var(--cfg-paint);
+  border: 1px solid #070b1266;
+  border-radius: 50%;
+}
+.s-configurator .cfg-note { margin: 0; font-size: var(--fs-xs); }
+
+@media (min-width: 1024px) {
+  .s-configurator .cfg { grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr); }
+}
+@media (max-width: 440px) {
+  .s-configurator .cfg-swatches { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .s-configurator .cfg-stage { min-height: 215px; }
+  .s-configurator .cfg-panel { padding: 18px 14px; }
+  .s-configurator .cfg-cta { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-configurator .cfg *, .s-configurator .cfg *::before, .s-configurator .cfg *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.no-js .s-configurator .cfg-sw, .no-js .s-configurator .cfg-finish__opt { cursor: default; }
+.no-js .s-configurator .cfg-sw:hover { background: transparent; }

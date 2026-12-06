@@ -1,0 +1,177 @@
+/* =====================================================================
+   Блок «Лампа мастера» (A06): тёмный капот во всю ширину экрана,
+   курсор становится инспекционной лампой. Рисует inspection.js на canvas.
+   ===================================================================== */
+.s-inspection {
+  --insp-stage-h: clamp(560px, 82vh, 900px);
+  --insp-label-top: clamp(64px, 15%, 132px);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+
+/* ---------- Текст ---------- */
+.s-inspection__head {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: var(--s-5);
+  margin-bottom: clamp(var(--s-5), 3.2vw, var(--s-7));
+}
+.s-inspection__title { max-width: 16ch; }
+.s-inspection__intro {
+  display: grid;
+  gap: var(--s-5);
+  align-content: end;
+  justify-items: start;
+}
+.s-inspection__lead { margin: 0; }
+.s-inspection__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3) var(--s-5);
+}
+
+@media (min-width: 960px) {
+  .s-inspection__head {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--s-5);
+    align-items: end;
+  }
+  .s-inspection__title { grid-column: 1 / span 7; }
+  .s-inspection__intro { grid-column: 8 / -1; padding-bottom: .35em; }
+}
+
+/* ---------- Сцена: капот в тёмном боксе ---------- */
+.s-inspection__stage {
+  position: relative;
+  margin: 0;
+  height: var(--insp-stage-h);
+  overflow: hidden;
+  background: var(--c-ink);
+  touch-action: pan-y;               /* вертикальная прокрутка остаётся у браузера */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+.s-inspection__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 1.1s var(--ease-out);
+}
+.s-inspection__stage.is-live .s-inspection__canvas { opacity: 1; }
+
+/* Статичная картинка: без JS, до первого кадра и если рисование недоступно.
+   Лампа стоит на шве: слева мутный ореол, справа чистый блик. */
+.s-inspection__still {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg,
+      transparent calc(50% - 7px),
+      color-mix(in srgb, var(--c-steel) 16%, transparent) calc(50% - 7px) calc(50% + 7px),
+      transparent calc(50% + 7px)),
+    radial-gradient(circle at 50% 50%,
+      var(--c-led) 0 9px,
+      color-mix(in srgb, var(--c-accent) 70%, var(--c-led)) 13px,
+      color-mix(in srgb, var(--c-accent) 26%, transparent) 26px,
+      color-mix(in srgb, var(--c-accent) 7%, transparent) 90px,
+      transparent 240px),
+    radial-gradient(38% 30% at 47% 50%, color-mix(in srgb, var(--c-steel) 9%, transparent), transparent 70%),
+    radial-gradient(120% 90% at 50% 0%, var(--c-paint-1), var(--c-ink) 72%);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 16%, #000 86%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 16%, #000 86%, transparent);
+  transition: opacity 1.1s var(--ease-out);
+}
+.s-inspection__stage.is-live .s-inspection__still { opacity: 0; }
+
+/* Лампа вместо курсора: системный курсор прячем только над сценой */
+@media (hover: hover) and (pointer: fine) {
+  .s-inspection__stage.is-live { cursor: none; }
+}
+
+/* ---------- Подписи половин: как пометки мастера у полосы скотча ---------- */
+.s-inspection__label {
+  position: absolute;
+  top: var(--insp-label-top);
+  z-index: 2;
+  margin: 0;
+  padding: 7px 12px 8px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--c-led);
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--c-ink) 74%, transparent);
+  box-shadow: inset 0 0 0 1px var(--c-line-strong);
+  border-radius: var(--r-1);
+  pointer-events: none;
+}
+.s-inspection__label::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 13px;
+  height: 1px;
+  background: var(--c-line-strong);
+}
+.s-inspection__label--before { right: calc(50% + 21px); }
+.s-inspection__label--before::after { left: 100%; }
+.s-inspection__label--after { left: calc(50% + 21px); }
+.s-inspection__label--after::after { right: 100%; }
+
+/* ---------- Подсказка ---------- */
+.s-inspection__hint {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(28px, 9%, 84px);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 10px 18px 10px 14px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--c-led);
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--c-ink) 76%, transparent);
+  box-shadow: inset 0 0 0 1px var(--c-line-strong);
+  border-radius: 999px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition: opacity .6s var(--ease-out), transform .6s var(--ease-out);
+}
+.s-inspection__hint-icon { color: var(--c-accent); }
+.s-inspection__hint-text--touch { display: none; }
+.is-touch .s-inspection__hint-text--touch { display: inline; }
+.is-touch .s-inspection__hint-text--pointer { display: none; }
+.s-inspection__stage.is-touched .s-inspection__hint { opacity: 0; transform: translate(-50%, 10px); }
+.no-js .s-inspection__hint,
+.s-inspection__stage.is-static .s-inspection__hint { display: none; }
+
+/* ---------- Планшет и телефон ---------- */
+@media (max-width: 959px) {
+  .s-inspection { --insp-stage-h: clamp(460px, 72vh, 720px); }
+}
+@media (max-width: 599px) {
+  .s-inspection {
+    --insp-stage-h: clamp(420px, 124vw, 74vh);
+    --insp-label-top: 18px;
+  }
+  .s-inspection__label {
+    padding: 6px 9px 7px;
+    font-size: var(--fs-xs);
+  }
+  .s-inspection__label::after { width: 8px; }
+  .s-inspection__label--before { right: calc(50% + 14px); }
+  .s-inspection__label--after { left: calc(50% + 14px); }
+  .s-inspection__hint { bottom: 22px; font-size: var(--fs-xs); padding: 9px 14px 9px 11px; }
+  .s-inspection__actions .btn { width: 100%; }
+}

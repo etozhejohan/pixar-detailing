@@ -1,0 +1,293 @@
+/* =====================================================================
+   Блок «Ролики из студии» (A09).
+   Лента вертикальных карточек 9:16 выходит за правый край контейнера,
+   как плёнка на рулоне. Карточка: обложка, шестигранная кнопка, подпись,
+   полоска прогресса как в историях. Превью играет без звука в центре ленты.
+   ===================================================================== */
+
+@property --reels-fl { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --reels-fr { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
+.s-reels {
+  /* отступ ленты = левый край контейнера; лента при этом идёт до края экрана */
+  --edge: max(var(--gutter), calc((100% - var(--container)) / 2));
+  --reel-w: min(68vw, 300px);
+  --reel-gap: var(--s-3);
+  --reel-fade: 40px;
+}
+@media (min-width: 760px) {
+  .s-reels {
+    --reel-w: clamp(232px, 21vw, 300px);
+    --reel-gap: var(--s-5);
+    --reel-fade: 88px;
+  }
+}
+
+/* ---------- Заголовок и стрелки ---------- */
+.s-reels .reels__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-5) var(--s-7);
+  margin-bottom: clamp(var(--s-6), 4vw, var(--s-7));
+}
+.s-reels .reels__intro { margin-bottom: 0; }
+.s-reels .reels__nav { display: flex; gap: var(--s-2); }
+.s-reels .reels__arrow { width: 56px; min-height: 56px; padding: 0; }
+.s-reels .reels__arrow .icon { width: 1.4em; height: 1.4em; }
+.s-reels .reels__arrow[aria-disabled="true"] { opacity: .35; }
+@media (max-width: 759px) {
+  .s-reels .reels__nav { display: none; }
+}
+
+/* ---------- Лента ---------- */
+.s-reels .reels__viewport { position: relative; }
+.s-reels .reels__track {
+  --reels-fl: 0px;
+  --reels-fr: 0px;
+  position: relative;
+  display: flex;
+  gap: var(--reel-gap);
+  margin: 0;
+  padding: 10px var(--edge) 16px;
+  list-style: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--edge);
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, black var(--reels-fl), black calc(100% - var(--reels-fr)), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, black var(--reels-fl), black calc(100% - var(--reels-fr)), transparent 100%);
+  transition: --reels-fl var(--t-med) var(--ease-out), --reels-fr var(--t-med) var(--ease-out);
+}
+.s-reels .reels__track::-webkit-scrollbar { display: none; }
+.s-reels .reels__track.has-left { --reels-fl: var(--reel-fade); }
+.s-reels .reels__track.has-right { --reels-fr: var(--reel-fade); }
+.s-reels .reels__track.is-draggable { cursor: grab; user-select: none; -webkit-user-select: none; }
+.s-reels .reels__track.is-dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.s-reels .reels__track.is-dragging .reel__link { cursor: grabbing; }
+
+/* ---------- Карточка ---------- */
+.s-reels .reel {
+  position: relative;
+  flex: 0 0 var(--reel-w);
+  scroll-snap-align: start;
+}
+.s-reels .reel__link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-drag: none;
+}
+.s-reels .reel__link:focus-visible { outline-offset: 4px; }
+.s-reels .reel__frame {
+  position: relative;
+  display: block;
+  margin: 0;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--c-paint-1);
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+/* Кромка света по краю карточки, ярче, пока идёт превью */
+.s-reels .reel__frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 rgba(234, 242, 255, .2), inset 0 0 0 1px rgba(234, 242, 255, .08);
+  transition: box-shadow var(--t-slow) var(--ease-out);
+}
+.s-reels .reel.is-playing .reel__frame::after {
+  box-shadow: inset 0 1px 0 rgba(234, 242, 255, .42), inset 0 0 0 1px rgba(234, 242, 255, .2), inset 0 0 28px rgba(143, 216, 255, .12);
+}
+
+/* Медиа чуть крупнее рамки: JS сдвигает его при прокрутке ленты, как отражение на изогнутой панели */
+.s-reels .reel__media {
+  position: absolute;
+  inset: 0;
+  transform: scale(1.12);
+}
+.s-reels .reel__media > img,
+.s-reels .reel__media > svg,
+.s-reels .reel__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-drag: none;
+}
+.s-reels .reel__media > img { transition: transform var(--t-slow) var(--ease-out); }
+.s-reels .reel__video {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .45s var(--ease-out);
+}
+.s-reels .reel.is-playing .reel__video,
+.s-reels .reel.has-still .reel__video { opacity: 1; }
+
+.s-reels .reel__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(7, 11, 18, .5) 0, rgba(7, 11, 18, 0) 20%, rgba(7, 11, 18, 0) 50%, rgba(7, 11, 18, .9) 100%);
+}
+
+.s-reels .reel__dur {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  padding: 4px 9px 5px;
+  font-family: var(--f-display);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+  color: var(--c-led);
+  background: rgba(7, 11, 18, .62);
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+}
+
+/* Шестигранная кнопка: как лампа на потолке студии */
+.s-reels .reel__icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  transition: opacity var(--t-med) var(--ease-out), transform var(--t-med) var(--ease-out);
+}
+.s-reels .reel__icon svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 8px rgba(234, 242, 255, .35));
+}
+.s-reels .reel__hex {
+  fill: rgba(7, 11, 18, .5);
+  stroke: var(--c-led);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  transition: fill var(--t-med);
+}
+.s-reels .reel__tri { fill: var(--c-led); }
+.s-reels .reel__expand {
+  fill: none;
+  stroke: var(--c-led);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.s-reels .reel.is-playing .reel__icon { opacity: 0; transform: scale(.82); }
+.s-reels .reel__link:hover .reel__icon,
+.s-reels .reel__link:focus-visible .reel__icon { opacity: 1; transform: scale(1.07); }
+.s-reels .reel__link:hover .reel__hex,
+.s-reels .reel__link:focus-visible .reel__hex { fill: rgba(7, 11, 18, .72); }
+.s-reels .reel__link:hover .reel__media > img { transform: scale(1.04); }
+
+.s-reels .reel__cap {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 28px;
+  z-index: 2;
+  margin: 0;
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--c-led);
+  text-shadow: 0 1px 14px rgba(7, 11, 18, .85);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.s-reels .reel--image .reel__cap,
+.s-reels .reel--ph .reel__cap { bottom: 16px; }
+
+/* Прогресс как в историях */
+.s-reels .reel__progress {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  z-index: 2;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: rgba(234, 242, 255, .22);
+  opacity: 0;
+  transition: opacity var(--t-med) var(--ease-out);
+}
+.s-reels .reel__bar {
+  position: absolute;
+  inset: 0;
+  background: var(--c-led);
+  box-shadow: 0 0 8px rgba(234, 242, 255, .9);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.s-reels .reel.is-playing .reel__progress { opacity: 1; }
+
+/* ---------- Заглушки: у каждой свой блик, как отражение лампы на разных панелях ---------- */
+.s-reels .reel--ph .reel__frame::before {
+  content: "";
+  position: absolute;
+  inset: -10% -70%;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(104deg, transparent 44%, rgba(234, 242, 255, .07) 48%, rgba(234, 242, 255, .16) 50%, rgba(234, 242, 255, .07) 52%, transparent 56%);
+  transform: translate3d(calc((var(--i, 0) * 13% - 18%)), 0, 0);
+}
+.s-reels .reel--ph .reel__media > svg { opacity: .92; }
+
+/* ---------- Запасное окно просмотра (если общий лайтбокс недоступен) ---------- */
+.pd-modal.reels-modal .pd-modal__dialog {
+  width: auto;
+  max-width: min(92vw, 560px);
+  padding: 0;
+  overflow: hidden;
+  background: var(--c-ink);
+}
+.pd-modal.reels-modal .pd-modal__close {
+  z-index: 2;
+  color: var(--c-led);
+  background: rgba(7, 11, 18, .66);
+}
+.reels-modal__fig { margin: 0; }
+.reels-modal__media {
+  display: block;
+  width: 100%;
+  max-height: calc(100vh - 120px);
+  max-height: calc(100dvh - 120px);
+  object-fit: contain;
+  background: var(--c-ink);
+}
+.reels-modal__cap {
+  padding: var(--s-3) var(--s-4) var(--s-4);
+  font-size: var(--fs-sm);
+  color: var(--c-steel);
+}
+
+/* ---------- Уменьшение движения: без превью и сдвигов ---------- */
+.is-reduced-motion .s-reels .reel__media { transform: scale(1.04); }
+@media (prefers-reduced-motion: reduce) {
+  .s-reels .reels__track { transition: none; }
+}

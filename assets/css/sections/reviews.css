@@ -1,0 +1,716 @@
+/* =====================================================================
+   Блок «Отзывы клиентов» (A14)
+   Рейтинг с Карт (большая оценка, отражение LED-потолка, блик от курсора и прокрутки),
+   подсвеченная панель с виджетом Яндекс Карт, карусель отзывов из админки.
+   Все селекторы внутри .s-reviews (и .rv-modal для окна с фото).
+   ===================================================================== */
+
+.s-reviews {
+  position: relative;
+  overflow-x: clip; /* световые ореолы не дают горизонтальную прокрутку; sticky при clip работает */
+}
+
+/* ---------- Раскладка: рейтинг и виджет рядом, карусель на всю ширину ---------- */
+.s-reviews .rv-layout {
+  /* левый край контента как у .container; 100% считается от места использования */
+  --rv-edge: max(var(--gutter), calc((100% - var(--container)) / 2));
+  display: grid;
+  grid-template-columns:
+    [full-start] var(--rv-edge)
+    [content-start] minmax(0, 1fr)
+    [mid] minmax(0, 640px)
+    [content-end] var(--rv-edge)
+    [full-end];
+  row-gap: clamp(56px, 7vw, 112px);
+  align-items: start;
+}
+.s-reviews .rv-rating { grid-column: content-start / mid; }
+.s-reviews .rv-widget { grid-column: mid / content-end; }
+.s-reviews .rv-carousel { grid-column: full-start / full-end; }
+.s-reviews .rv-empty { grid-column: content-start / content-end; }
+.s-reviews .rv-layout--no-widget .rv-rating { grid-column: content-start / content-end; }
+.s-reviews .rv-layout--no-rating .rv-widget { grid-column: content-start / content-end; }
+.s-reviews .rv-layout--no-rating .rv-panel { margin-left: 0; }
+
+/* ---------- Рейтинг ---------- */
+.s-reviews .rv-rating {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: clamp(36px, 4.5vw, 64px);
+  padding-right: clamp(24px, 3.4vw, 64px);
+}
+@media (min-width: 961px) {
+  /* по центру высокой панели; пока панель прокручивается, оценка остаётся на виду */
+  .s-reviews .rv-layout:not(.rv-layout--no-widget) .rv-rating {
+    position: sticky;
+    top: calc(var(--header-h) + 32px);
+    align-self: center;
+  }
+}
+/* пятно света под оценкой, как от лампы на полу бокса */
+.s-reviews .rv-rating::before {
+  content: "";
+  position: absolute;
+  left: -14%;
+  top: -18%;
+  width: 92%;
+  height: 92%;
+  z-index: -1;
+  background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--c-led) 7%, transparent), transparent 72%);
+  pointer-events: none;
+}
+
+.s-reviews .rv-rating__hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: clamp(12px, 2.6vw, 40px) clamp(20px, 3vw, 44px);
+}
+
+/* Большая оценка: лак с отражением LED-потолка и горизонтом, сверху бегает блик */
+.s-reviews .rv-score { margin: 0; }
+.s-reviews .rv-score__num {
+  --g: .3; /* положение блика 0..1 по ширине цифр; меняет reviews.js */
+  display: grid;
+  margin: -.1em 0 -.08em -.04em;
+  font-family: var(--f-display);
+  font-weight: 900;
+  font-size: clamp(8.5rem, 1rem + 22vw, 22rem);
+  line-height: .78;
+  letter-spacing: -.025em;
+  font-variant-numeric: lining-nums;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.s-reviews .rv-score__num > span {
+  grid-area: 1 / 1;
+  padding: .1em .04em .08em; /* фон под текстом должен накрывать выносные части цифр */
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.s-reviews .rv-score__paint {
+  background-image: linear-gradient(180deg,
+    var(--c-led) 12%,
+    color-mix(in srgb, var(--c-led) 86%, var(--c-ice)) 36%,
+    color-mix(in srgb, var(--c-steel) 70%, var(--c-led)) 52%,
+    color-mix(in srgb, var(--c-steel-2) 78%, var(--c-paint-3)) 53.5%,
+    color-mix(in srgb, var(--c-steel) 88%, var(--c-led)) 74%,
+    color-mix(in srgb, var(--c-led) 80%, var(--c-ice)) 100%);
+}
+/* швы шестигранных ламп в отражении: только в верхней половине цифр, едва заметно */
+.s-reviews .rv-score__hex {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='17.32' viewBox='0 0 30 17.32'%3E%3Cpath d='M0 8.66 5 0h10l5 8.66-5 8.66H5zM20 8.66h10' fill='none' stroke='%23070B12' stroke-width='1.1'/%3E%3C/svg%3E");
+  background-size: 48px 27.7px;
+  background-position: calc(var(--g) * -56px) 0;
+  -webkit-mask-image: linear-gradient(180deg, #000 6%, rgba(0, 0, 0, .4) 30%, transparent 50%);
+  mask-image: linear-gradient(180deg, #000 6%, rgba(0, 0, 0, .4) 30%, transparent 50%);
+  opacity: .17;
+}
+.s-reviews .rv-score__glint {
+  --gp: calc(var(--g) * 100%);
+  background-image: linear-gradient(102deg,
+    transparent calc(var(--gp) - 16%),
+    color-mix(in srgb, var(--c-ice) 45%, transparent) calc(var(--gp) - 6%),
+    var(--c-led) var(--gp),
+    color-mix(in srgb, var(--c-led) 30%, transparent) calc(var(--gp) + 4%),
+    transparent calc(var(--gp) + 12%));
+}
+
+.s-reviews .rv-rating__side {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding-bottom: .35em;
+}
+.s-reviews .rv-rating__src {
+  font-family: var(--f-display);
+  font-size: var(--fs-2xl);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--c-led);
+}
+.s-reviews .rv-rating__count { font-size: var(--fs-md); color: var(--c-steel); }
+.s-reviews .rv-rating__n { color: var(--c-led); font-weight: 650; font-variant-numeric: tabular-nums; }
+.s-reviews .rv-rating__date { font-size: var(--fs-xs); color: var(--c-steel); }
+
+/* ---------- Звёзды ---------- */
+.s-reviews .rv-stars { display: inline-flex; gap: .14em; }
+.s-reviews .rv-star { position: relative; display: block; width: 1em; height: 1em; }
+.s-reviews .rv-star .icon { position: absolute; inset: 0; width: 100%; height: 100%; }
+.s-reviews .rv-star__line { color: var(--c-line-strong); }
+.s-reviews .rv-star__fill {
+  color: var(--c-accent);
+  clip-path: inset(0 calc(100% - var(--fill) * 100%) 0 0);
+}
+.s-reviews .rv-stars--hero { font-size: clamp(30px, 2.4vw, 42px); margin-bottom: 6px; }
+.s-reviews .rv-stars--card { font-size: 18px; }
+/* тёплый ореол за горящей звездой (пропорционален заливке) */
+.s-reviews .rv-stars--hero .rv-star::before {
+  content: "";
+  position: absolute;
+  inset: -45%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c-accent) 30%, transparent), transparent);
+  opacity: calc(var(--fill) * .8);
+  pointer-events: none;
+}
+/* Звёзды загораются по очереди, когда видны (класс rv-js ставит reviews.js) */
+.s-reviews.rv-js .rv-stars--hero .rv-star__fill {
+  opacity: 0;
+  transform: scale(.3) rotate(-30deg);
+  transition: opacity .35s var(--ease-out), transform .75s var(--ease-spring);
+  transition-delay: calc(var(--i) * 150ms + 100ms);
+}
+.s-reviews.rv-js .rv-stars--hero .rv-star::before {
+  opacity: 0;
+  transition: opacity .6s var(--ease-out);
+  transition-delay: calc(var(--i) * 150ms + 250ms);
+}
+.s-reviews.rv-js .rv-stars--hero.is-lit .rv-star__fill { opacity: 1; transform: none; }
+.s-reviews.rv-js .rv-stars--hero.is-lit .rv-star::before { opacity: calc(var(--fill) * .8); }
+.s-reviews .rv-stars--hero .rv-star::after { /* вспышка при включении */
+  content: "";
+  position: absolute;
+  inset: -80%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c-led) 70%, transparent), color-mix(in srgb, var(--c-accent) 25%, transparent) 45%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.s-reviews.rv-js .rv-stars--hero.is-lit .rv-star::after {
+  animation: rv-star-flash .9s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 150ms + 160ms);
+}
+@keyframes rv-star-flash {
+  0% { opacity: 0; transform: scale(.3); }
+  30% { opacity: calc(var(--fill) * .9); }
+  100% { opacity: 0; transform: scale(1.25); }
+}
+
+/* ---------- Награда и ссылка ---------- */
+.s-reviews .rv-rating__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px clamp(24px, 3.5vw, 48px);
+}
+.s-reviews .rv-award {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 22px 6px 6px;
+}
+.s-reviews .rv-award__medal { flex: none; width: 54px; height: auto; overflow: visible; }
+.s-reviews .rv-medal__tail { fill: color-mix(in srgb, var(--c-accent) 52%, var(--c-ink)); }
+.s-reviews .rv-medal__ring {
+  fill: color-mix(in srgb, var(--c-accent) 10%, var(--c-ink));
+  stroke: var(--c-accent);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.s-reviews .rv-medal__s1 { stop-color: color-mix(in srgb, var(--c-accent) 55%, var(--c-led)); }
+.s-reviews .rv-medal__s2 { stop-color: var(--c-accent); }
+.s-reviews .rv-medal__s3 { stop-color: color-mix(in srgb, var(--c-accent) 62%, var(--c-ink)); }
+.s-reviews .rv-medal__star { fill: var(--c-accent-ink); }
+.s-reviews .rv-medal__glare { fill: var(--c-led); opacity: .28; }
+.s-reviews .rv-award__text {
+  font-family: var(--f-display);
+  font-size: clamp(1.5rem, 1.15rem + .9vw, 2rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--c-led);
+  text-wrap: balance;
+}
+.s-reviews .rv-rating__cta .icon { width: 1em; height: 1em; }
+
+/* ---------- Подсвеченная панель с виджетом Яндекс Карт ---------- */
+.s-reviews .rv-widget { position: relative; min-width: 0; }
+.s-reviews .rv-panel {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 640px;
+  margin-left: auto;
+  padding: 10px;
+}
+/* корпус панели: срезанные углы, блик по кромке */
+.s-reviews .rv-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--c-led) 16%, transparent), transparent 9%),
+    linear-gradient(180deg, var(--c-paint-2), var(--c-paint-1) 45%, var(--c-ink));
+  box-shadow: inset 0 0 0 1px var(--c-line-strong);
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+}
+/* ореол: белый экран светится в тёмном боксе, а не режет глаз */
+.s-reviews .rv-panel::after {
+  content: "";
+  position: absolute;
+  inset: -10% -18% -6%;
+  z-index: -2;
+  background: radial-gradient(50% 50% at 50% 42%, color-mix(in srgb, var(--c-led) 9%, transparent), transparent 75%);
+  pointer-events: none;
+}
+/* световая полоса над панелью, как линейная лампа в боксе */
+.s-reviews .rv-panel__led {
+  position: absolute;
+  z-index: 2;
+  left: 16%;
+  right: 16%;
+  top: -1px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--c-led) 22%, var(--c-led) 78%, transparent);
+  pointer-events: none;
+}
+.s-reviews .rv-panel__led::before {
+  content: "";
+  position: absolute;
+  left: -12%;
+  right: -12%;
+  top: -26px;
+  height: 54px;
+  background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--c-led) 22%, transparent), transparent 70%);
+}
+.s-reviews .rv-screen {
+  position: relative;
+  z-index: 1;
+  height: clamp(560px, 84vh, 760px);
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--c-paint-1);
+  box-shadow: 0 0 0 1px var(--c-ink), 0 0 0 2px var(--c-line);
+}
+/* Размер задаёт экран панели. !important: на случай, если загрузчик (cookies.js) проставит размеры инлайном */
+.s-reviews .rv-screen > .ext-embed {
+  position: absolute;
+  inset: 0;
+  width: auto !important;
+  height: auto !important;
+  max-width: none !important;
+  aspect-ratio: auto !important;
+  margin: 0;
+}
+.s-reviews .rv-screen .ext-embed iframe {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none;
+  border: 0;
+  background: transparent;
+}
+
+/* Заглушка до согласия: силуэт ленты отзывов (без текста) и понятное объяснение */
+.s-reviews .ext-embed__ph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--c-led) 6%, transparent), transparent 62%),
+    var(--c-paint-1);
+}
+.s-reviews .ext-embed__ph::after { /* затемнение под текстом */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(62% 40% at 50% 52%, var(--c-paint-1) 35%, color-mix(in srgb, var(--c-paint-1) 0%, transparent) 100%);
+  pointer-events: none;
+}
+.s-reviews .rv-skel {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: start;
+  gap: 30px;
+  padding: clamp(20px, 4%, 32px);
+  overflow: hidden;
+  pointer-events: none;
+}
+.s-reviews .rv-skel i,
+.s-reviews .rv-skel__num,
+.s-reviews .rv-skel__ava {
+  display: block;
+  background: color-mix(in srgb, var(--c-led) 7%, transparent);
+  border-radius: 4px;
+}
+.s-reviews .rv-skel__head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 26px;
+  border-bottom: 1px solid var(--c-line);
+}
+.s-reviews .rv-skel__num { width: 74px; height: 56px; border-radius: 6px; }
+.s-reviews .rv-skel__lines { display: grid; gap: 10px; flex: 1; }
+.s-reviews .rv-skel__lines i { height: 11px; width: 46%; }
+.s-reviews .rv-skel__lines i + i { width: 28%; }
+.s-reviews .rv-skel__item {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 12px 14px;
+  align-items: center;
+}
+.s-reviews .rv-skel__ava { width: 40px; height: 40px; border-radius: 50%; }
+.s-reviews .rv-skel__text { grid-column: 1 / -1; display: grid; gap: 9px; }
+.s-reviews .rv-skel__text i { height: 10px; }
+.s-reviews .rv-skel__text i:nth-child(2) { width: 92%; }
+.s-reviews .rv-skel__text i:nth-child(3) { width: 58%; }
+.s-reviews .rv-skel__item:nth-child(odd) .rv-skel__text i:nth-child(3) { width: 74%; }
+.s-reviews .rv-skel__sweep {
+  position: absolute;
+  inset: -10% -40%;
+  background: linear-gradient(100deg, transparent 38%, color-mix(in srgb, var(--c-led) 7%, transparent) 50%, transparent 62%);
+  transform: translateX(-60%);
+  opacity: 0;
+}
+.s-reviews .rv-skel.is-on .rv-skel__sweep {
+  opacity: 1;
+  animation: rv-skel-sweep 3.2s var(--ease-in-out) infinite;
+}
+@keyframes rv-skel-sweep {
+  from { transform: translateX(-60%); }
+  to { transform: translateX(60%); }
+}
+
+.s-reviews .rv-ph {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  max-width: 400px;
+  padding: 24px;
+  text-align: center;
+}
+.s-reviews .rv-ph__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  color: var(--c-led);
+  background: color-mix(in srgb, var(--c-led) 6%, transparent);
+  box-shadow: inset 0 0 0 1px var(--c-line-strong);
+  clip-path: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
+}
+.s-reviews .rv-ph__icon .icon { width: 24px; height: 24px; }
+.s-reviews .rv-ph__text { font-size: var(--fs-md); line-height: 1.5; color: var(--c-steel); text-wrap: balance; }
+.s-reviews .rv-ph__text a { color: var(--c-led); }
+.s-reviews .rv-ph__link { font-size: var(--fs-sm); min-height: 44px; }
+.s-reviews .rv-ph__link .icon { width: 1em; height: 1em; }
+.s-reviews .rv-ph__nojs { display: none; font-size: var(--fs-sm); color: var(--c-steel); }
+.no-js .s-reviews .rv-ph__nojs { display: block; }
+.no-js .s-reviews [data-ext-load] { display: none; }
+
+/* ---------- Карусель отзывов из админки ---------- */
+.s-reviews .rv-carousel { position: relative; min-width: 0; }
+.s-reviews .rv-track {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--rv-edge);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.s-reviews .rv-track::-webkit-scrollbar { display: none; }
+.s-reviews .rv-track:focus-visible { outline-offset: -3px; }
+.s-reviews .rv-list {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: clamp(16px, 1.8vw, 28px);
+  width: max-content;
+  margin: 0;
+  padding: 10px var(--rv-edge) 26px;
+  list-style: none;
+}
+.s-reviews .rv-slide {
+  flex: none;
+  display: flex;
+  width: clamp(300px, 29vw, 410px);
+  scroll-snap-align: start;
+}
+@media (hover: hover) and (pointer: fine) {
+  .s-reviews .rv-carousel:not(.is-static) .rv-track { cursor: grab; }
+}
+.s-reviews .rv-track.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; -webkit-user-select: none; }
+.s-reviews .rv-track.is-dragging .rv-card { pointer-events: none; }
+
+/* Карточка: лаковая панель со срезом угла, кромка подсвечивается там, где курсор */
+.s-reviews .rv-card {
+  --cc: 20px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  padding: 26px 26px 22px;
+  border: 1px solid var(--c-line);
+  background:
+    linear-gradient(225deg, transparent calc(var(--cc) * .7071 - 1px), var(--c-line-strong) calc(var(--cc) * .7071 - 1px), var(--c-line-strong) calc(var(--cc) * .7071), transparent calc(var(--cc) * .7071)) border-box,
+    radial-gradient(130% 60% at 18% -12%, color-mix(in srgb, var(--c-led) 8%, transparent), transparent 62%) border-box,
+    linear-gradient(180deg, var(--c-paint-2), var(--c-paint-1) 55%) border-box;
+  clip-path: polygon(0 0, calc(100% - var(--cc)) 0, 100% var(--cc), 100% 100%, 0 100%);
+}
+.s-reviews .rv-card::before,
+.s-reviews .rv-card::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-med) var(--ease-out);
+}
+.s-reviews .rv-card::before { /* кромка */
+  z-index: 1;
+  padding: 1px;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--c-led) 65%, transparent), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.s-reviews .rv-card::after { /* мягкое пятно лампы на лаке */
+  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 0%), color-mix(in srgb, var(--c-led) 6%, transparent), transparent 65%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .s-reviews .rv-card:hover::before,
+  .s-reviews .rv-card:hover::after { opacity: 1; }
+}
+.s-reviews .rv-card:focus-within::before { opacity: .7; }
+
+.s-reviews .rv-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 24px;
+}
+.s-reviews .rv-card__date { font-size: var(--fs-xs); color: var(--c-steel); white-space: nowrap; }
+.s-reviews .rv-card__service {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--c-led);
+}
+.s-reviews .rv-card__service::before {
+  content: "";
+  flex: none;
+  width: 9px;
+  height: 10px;
+  background: color-mix(in srgb, var(--c-led) 55%, transparent);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.s-reviews .rv-card__text {
+  font-size: 1rem;
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--c-led) 92%, var(--c-steel));
+  overflow-wrap: anywhere;
+}
+.s-reviews .rv-card__text p + p { margin-top: .7em; }
+.s-reviews.rv-js .rv-card__text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 7;
+  line-clamp: 7;
+  overflow: hidden;
+}
+.s-reviews.rv-js .rv-card.is-expanded .rv-card__text {
+  display: block;
+  -webkit-line-clamp: unset;
+  line-clamp: none;
+  overflow: visible;
+}
+.s-reviews .rv-card__more {
+  align-self: flex-start;
+  min-height: 44px;
+  margin: -10px 0 -6px;
+  padding: 0;
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  color: var(--c-led);
+  text-decoration: underline;
+  text-decoration-color: var(--c-accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .3em;
+}
+.s-reviews .rv-card__more:hover { text-decoration-thickness: 2px; }
+
+.s-reviews .rv-card__foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--c-line);
+}
+.s-reviews .rv-card__photo {
+  --c: 8px;
+  position: relative;
+  flex: none;
+  display: block;
+  width: 76px;
+  height: 58px;
+  overflow: hidden;
+  background: var(--c-paint-3);
+  clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c));
+}
+.s-reviews .rv-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--t-slow) var(--ease-out), filter var(--t-med);
+}
+.s-reviews .rv-card__zoom {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--c-led);
+  background: color-mix(in srgb, var(--c-ink) 45%, transparent);
+  opacity: 0;
+  transition: opacity var(--t-fast);
+}
+.s-reviews .rv-card__zoom .icon { width: 22px; height: 22px; }
+.s-reviews .rv-card__photo:hover .rv-card__img { transform: scale(1.08); }
+.s-reviews .rv-card__photo:hover .rv-card__zoom,
+.s-reviews .rv-card__photo:focus-visible .rv-card__zoom { opacity: 1; }
+.is-touch .s-reviews .rv-card__zoom { opacity: 1; background: linear-gradient(135deg, transparent 50%, color-mix(in srgb, var(--c-ink) 60%, transparent)); place-items: end; padding: 4px; }
+.is-touch .s-reviews .rv-card__zoom .icon { width: 16px; height: 16px; }
+.s-reviews .rv-card__photo:focus-visible { outline-offset: 2px; clip-path: none; }
+
+.s-reviews .rv-card__who { flex: 1; min-width: 0; }
+.s-reviews .rv-card__author {
+  font-family: var(--f-text);
+  font-size: var(--fs-md);
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+.s-reviews .rv-card__car { margin-top: 2px; font-size: var(--fs-sm); line-height: 1.3; color: var(--c-steel); overflow-wrap: anywhere; }
+.s-reviews .rv-card__src {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-height: 28px;
+  margin-top: 10px;
+  padding: 0 11px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--c-steel);
+  text-decoration: none;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 999px;
+  transition: color var(--t-fast), border-color var(--t-fast);
+}
+.s-reviews a.rv-card__src::before { content: ""; position: absolute; inset: -8px -4px; } /* зона касания 44+ px */
+.s-reviews a.rv-card__src:hover { color: var(--c-led); border-color: color-mix(in srgb, var(--c-led) 45%, transparent); }
+.s-reviews .rv-card__src .icon { width: 12px; height: 12px; }
+
+/* Управление: шкала-световая полоса и кнопки */
+.s-reviews .rv-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-inline: var(--rv-edge);
+}
+.s-reviews .rv-progress {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  margin-right: clamp(8px, 2vw, 28px);
+  background: var(--c-line);
+  border-radius: 2px;
+}
+.s-reviews .rv-progress__bar {
+  position: absolute;
+  left: 0;
+  top: -1px;
+  height: 4px;
+  width: 30%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, transparent, var(--c-led) 25%, var(--c-led) 75%, transparent);
+  transition: transform .12s linear;
+}
+.s-reviews .rv-progress__bar::after { /* свечение полосы */
+  content: "";
+  position: absolute;
+  inset: -12px -6px;
+  background: radial-gradient(50% 50% at 50% 50%, color-mix(in srgb, var(--c-led) 22%, transparent), transparent 70%);
+}
+.s-reviews .rv-nav { width: 52px; padding: 0; }
+.s-reviews .rv-nav .icon { width: 22px; height: 22px; }
+.s-reviews .rv-nav[aria-disabled="true"] { opacity: .32; pointer-events: none; }
+
+/* Пустой блок (нет ни рейтинга, ни виджета, ни отзывов) */
+.s-reviews .rv-empty { display: grid; justify-items: start; gap: 24px; }
+.s-reviews .rv-empty__text { font-size: var(--fs-lg); color: var(--c-steel); }
+
+/* ---------- Окно с фото (если нет общего лайтбокса) ---------- */
+.pd-modal.rv-modal .pd-modal__dialog { width: min(1100px, 100%); padding: 56px 16px 16px; }
+.rv-modal .rv-modal__fig { margin: 0; display: grid; gap: 12px; }
+.rv-modal .rv-modal__media { width: 100%; height: auto; max-height: calc(100dvh - 180px); object-fit: contain; background: var(--c-ink); }
+.rv-modal .rv-modal__cap { font-size: var(--fs-sm); color: var(--c-steel); }
+
+/* ---------- Планшет и телефон: всё в одну колонку ---------- */
+@media (max-width: 960px) {
+  .s-reviews .rv-layout {
+    grid-template-columns:
+      [full-start] var(--rv-edge)
+      [content-start mid] minmax(0, 1fr)
+      [content-end] var(--rv-edge)
+      [full-end];
+  }
+  .s-reviews .rv-rating,
+  .s-reviews .rv-widget { grid-column: content-start / content-end; }
+  .s-reviews .rv-rating { padding-right: 0; }
+  /* на узком экране сначала свои отзывы, тяжёлый виджет последним */
+  .s-reviews .rv-carousel { order: 2; }
+  .s-reviews .rv-widget { order: 3; }
+  .s-reviews .rv-panel { margin-inline: auto; }
+  .s-reviews .rv-screen { height: min(640px, 78vh); height: min(640px, 78svh); }
+  /* пока виджет не загружен, заглушка компактнее */
+  @supports selector(:has(*)) {
+    .s-reviews .rv-screen:not(:has(iframe)) { height: 440px; }
+  }
+  .s-reviews .rv-slide { width: min(84vw, 380px); }
+}
+@media (max-width: 560px) {
+  .s-reviews .rv-rating__hero { gap: 4px 20px; }
+  .s-reviews .rv-rating__side { padding-bottom: .2em; }
+  .s-reviews .rv-panel { padding: 6px; }
+  .s-reviews .rv-card { padding: 22px 20px 18px; }
+}
+
+/* ---------- Без анимации ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .s-reviews .rv-star__fill,
+  .s-reviews .rv-star::before { transition-delay: 0s !important; }
+  .s-reviews .rv-stars--hero .rv-star::after { display: none; }
+  .s-reviews .rv-skel__sweep { display: none; }
+  .s-reviews .rv-card__photo:hover .rv-card__img { transform: none; }
+}
+.is-reduced-motion .s-reviews .rv-skel__sweep,
+.is-reduced-motion .s-reviews .rv-stars--hero .rv-star::after { display: none; }
+
+/* ---------- Новогодний режим: холодная гирлянда в лампе над панелью ---------- */
+.is-newyear .s-reviews .rv-panel__led {
+  background: linear-gradient(90deg, transparent, var(--c-ice) 18%, var(--c-led) 50%, var(--c-ice) 82%, transparent);
+}

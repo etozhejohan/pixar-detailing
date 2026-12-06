@@ -1,0 +1,297 @@
+/* =====================================================================
+   «Как проходит работа»: световая линия, как LED-полоса вдоль линии кузова,
+   и шестигранные лампы-шаги. Базовое состояние (без JS, уменьшение движения)
+   «всё горит». С JS блок получает .is-armed: лампы гаснут и включаются,
+   когда до них доходит линия (assets/js/sections/process.js).
+   ===================================================================== */
+
+.s-process {
+  --hex-w: 60px;
+  --hex-h: calc(var(--hex-w) * .866);
+  --process-glow: color-mix(in srgb, var(--c-ice) 60%, transparent);
+  --process-glow-soft: color-mix(in srgb, var(--c-ice) 16%, transparent);
+  overflow-x: clip;
+}
+
+.s-process .process__track {
+  --process-axis: y;
+  position: relative;
+}
+
+/* ---------- Шаги: вертикальная дорожка (телефон, планшет) ---------- */
+.s-process .process__steps {
+  position: relative;
+  z-index: 1;
+  display: grid;
+}
+.s-process .process__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--hex-h) minmax(0, 1fr);
+  column-gap: clamp(18px, 4.5vw, 32px);
+  padding-bottom: clamp(32px, 7vw, 48px);
+}
+.s-process .process__step:last-child { padding-bottom: var(--s-3); }
+
+/* ---------- Лампа ---------- */
+.s-process .process__lamp {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--hex-h);
+  height: var(--hex-w);
+}
+.s-process .process__hex {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--hex-w);
+  height: var(--hex-h);
+  overflow: visible;
+  transform: translate(-50%, -50%) rotate(90deg);
+  filter: drop-shadow(0 0 7px var(--process-glow));
+  transition: filter .6s var(--ease-out);
+}
+.s-process .process__hex polygon {
+  fill: var(--c-ink);                /* лампа закрывает линию под собой */
+  stroke: var(--c-led);
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition: stroke .5s var(--ease-out);
+}
+/* свет внутри лампы */
+.s-process .process__lamp::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background:
+    radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--c-led) 22%, transparent), transparent 62%),
+    radial-gradient(circle at 50% 50%, var(--process-glow-soft), transparent 75%);
+  transition: opacity .6s var(--ease-out);
+}
+/* вспышка при включении */
+.s-process .process__lamp::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--hex-w) * 2.4);
+  height: calc(var(--hex-w) * 2.4);
+  margin: calc(var(--hex-w) * -1.2) 0 0 calc(var(--hex-w) * -1.2);
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--c-ice) 30%, transparent), transparent 60%);
+  opacity: 0;
+  pointer-events: none;
+}
+.s-process .process__num {
+  position: relative;
+  z-index: 1;
+  padding-top: .06em;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: calc(var(--hex-w) * .46);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--c-led);
+  text-shadow: 0 0 14px var(--process-glow);
+  transition: color .5s var(--ease-out), text-shadow .6s var(--ease-out);
+}
+
+/* ---------- Текст шага ---------- */
+.s-process .process__body {
+  min-width: 0;
+  max-width: 46ch;
+  padding-top: calc(var(--hex-w) / 2 - .62em);
+  transition: opacity .7s var(--ease-out) .12s, transform .7s var(--ease-out) .12s;
+}
+.s-process .process__title {
+  font-family: var(--f-display);
+  font-size: clamp(1.625rem, 1.3rem + 1vw, 2rem);
+  font-weight: 750;
+  line-height: 1.05;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+.s-process .process__text {
+  margin-top: var(--s-3);
+  font-size: var(--fs-sm);
+  line-height: 1.55;
+  color: var(--c-steel);
+}
+
+/* ---------- Линия (без JS и после окончания анимации она «горит») ---------- */
+.s-process .process__rail {
+  position: absolute;
+  z-index: 0;
+  left: calc(var(--hex-h) / 2 - 5.5px);
+  top: calc(var(--hex-w) * -.75);
+  bottom: 0;
+  width: 11px;
+  pointer-events: none;
+  background: linear-gradient(90deg,
+    transparent 0, var(--process-glow-soft) 3px,
+    var(--c-led) 5px, var(--c-led) 6px,
+    var(--process-glow-soft) 8px, transparent 11px);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 60px, #000 calc(100% - 48px), transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 60px, #000 calc(100% - 48px), transparent);
+}
+
+/* ---------- Горизонтальная дорожка (десктоп, до 6 шагов) ---------- */
+@media (min-width: 1024px) {
+  .s-process--row { --hex-w: 76px; }
+  .s-process--row .process__track { --process-axis: x; }
+  .s-process--row .process__steps {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    column-gap: clamp(24px, 2.6vw, 44px);
+  }
+  .s-process--row .process__step {
+    grid-template-columns: none;
+    grid-template-rows: auto 1fr;
+    row-gap: var(--s-6);
+    padding-bottom: 0;
+  }
+  .s-process--row .process__lamp { width: var(--hex-w); height: var(--hex-h); }
+  .s-process--row .process__hex { transform: translate(-50%, -50%); }
+  .s-process--row .process__lamp::before { clip-path: polygon(0 50%, 25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%); }
+  .s-process--row .process__body { padding-top: 0; padding-right: var(--s-2); }
+  .s-process--row .process__text { max-width: 30ch; }
+  .s-process--row .process__rail {
+    left: calc(50% - 50vw);
+    right: calc(50% - 50vw);
+    top: calc(var(--hex-h) / 2 - 5.5px);
+    bottom: auto;
+    width: auto;
+    height: 11px;
+    background: linear-gradient(180deg,
+      transparent 0, var(--process-glow-soft) 3px,
+      var(--c-led) 5px, var(--c-led) 6px,
+      var(--process-glow-soft) 8px, transparent 11px);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+}
+/* 7–8 шагов: вертикальная дорожка и на десктопе, но не во всю ширину */
+@media (min-width: 1024px) {
+  .s-process:not(.s-process--row) .process__track { max-width: 760px; }
+}
+
+/* ---------- Состояние «ждём свет» (только с JS, без уменьшения движения) ---------- */
+.s-process.is-armed .process__rail {
+  background: linear-gradient(90deg, transparent 5px, var(--c-line-strong) 5px, var(--c-line-strong) 6px, transparent 6px);
+}
+.s-process--row.is-armed .process__rail {
+  background: linear-gradient(180deg, transparent 5px, var(--c-line-strong) 5px, var(--c-line-strong) 6px, transparent 6px);
+}
+@media (max-width: 1023.98px) {
+  .s-process--row.is-armed .process__rail {
+    background: linear-gradient(90deg, transparent 5px, var(--c-line-strong) 5px, var(--c-line-strong) 6px, transparent 6px);
+  }
+}
+.s-process.is-armed .process__step:not(.is-on) .process__hex { filter: drop-shadow(0 0 7px transparent); }
+.s-process.is-armed .process__step:not(.is-on) .process__hex polygon { stroke: var(--c-line-strong); }
+.s-process.is-armed .process__step:not(.is-on) .process__lamp::before { opacity: 0; }
+.s-process.is-armed .process__step:not(.is-on) .process__num { color: var(--c-steel-2); text-shadow: 0 0 14px transparent; }
+.s-process.is-armed .process__step:not(.is-on) .process__body { opacity: 0; transform: translate3d(0, 14px, 0); }
+.s-process.is-armed .process__step.is-on .process__lamp::after { animation: process-strike 1.1s var(--ease-out) both; }
+
+@keyframes process-strike {
+  0% { opacity: 0; transform: scale(.55); }
+  16% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.15); }
+}
+
+/* ---------- Световой слой, который рисует JS ---------- */
+.s-process .process__light {
+  position: absolute;
+  z-index: 2;
+  top: -64px;
+  bottom: -64px;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+@media (min-width: 1024px) {
+  .s-process--row .process__light { left: calc(50% - 50vw); right: calc(50% - 50vw); }
+}
+.s-process .process__svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+.s-process .process__beam path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.s-process .process__beam--wide { opacity: .09; }
+.s-process .process__beam--glow { opacity: .4; }
+.s-process .process__beam--wide path,
+.s-process .process__beam--glow path { stroke: url(#process-fade-ice); }
+.s-process .process__beam--core path { stroke: url(#process-fade-led); }
+.s-process .process__stop--led { stop-color: var(--c-led); }
+.s-process .process__stop--ice { stop-color: var(--c-ice); }
+
+/* «голова» света: яркая точка, анаморфный блик и отсвет на лаке */
+.s-process .process__spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  transition: opacity .6s var(--ease-out);
+  will-change: transform;
+}
+.s-process .process__spark.is-live { opacity: 1; transition-duration: .2s; }
+.s-process .process__spark::before {
+  content: "";
+  position: absolute;
+  left: -30px;
+  top: -30px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: radial-gradient(circle,
+    var(--c-led) 0 2.5px,
+    color-mix(in srgb, var(--c-ice) 75%, transparent) 4.5px,
+    color-mix(in srgb, var(--c-ice) 20%, transparent) 12px,
+    transparent 30px);
+}
+.s-process .process__spark::after {
+  content: "";
+  position: absolute;
+  left: -110px;
+  top: -.75px;
+  width: 220px;
+  height: 1.5px;
+  background: linear-gradient(90deg,
+    transparent,
+    color-mix(in srgb, var(--c-ice) 45%, transparent) 32%,
+    var(--c-led) 50%,
+    color-mix(in srgb, var(--c-ice) 45%, transparent) 68%,
+    transparent);
+}
+.s-process .process__spill {
+  position: absolute;
+  left: -240px;
+  top: -80px;
+  width: 480px;
+  height: 160px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c-ice) 9%, transparent), transparent);
+}
+
+/* ---------- Новогодний режим: лёгкий тёплый отсвет в лампах ---------- */
+.is-newyear .s-process .process__lamp::before {
+  background:
+    radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--c-led) 22%, transparent), transparent 62%),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c-accent) 14%, transparent), transparent 75%);
+}
+
+/* ---------- Печать ---------- */
+@media print {
+  .s-process .process__light { display: none; }
+  .s-process .process__body { opacity: 1 !important; transform: none !important; }
+}
