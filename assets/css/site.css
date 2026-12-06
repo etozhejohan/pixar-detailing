@@ -198,74 +198,6 @@ h1, h2, h3, p, figure { margin: 0; }
 .header-contact:hover { text-decoration: underline; }
 .menu-toggle { display: none; }
 
-.hero {
-  position: relative;
-  isolation: isolate;
-  min-height: clamp(570px, calc(87svh - var(--header-height)), 770px);
-  display: grid;
-  border-bottom: 1px solid var(--line);
-  background: var(--bg);
-}
-.hero-media, .hero-media::after, .hero-media picture, .hero-media img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.hero-media {
-  z-index: -1;
-  overflow: hidden;
-  background: radial-gradient(ellipse at 75% 46%, #172338 0, var(--bg) 62%);
-}
-.hero-media img { object-fit: cover; object-position: center 54%; }
-.hero-media::after {
-  content: "";
-  background:
-    linear-gradient(0deg, #070b12e8 0%, #070b124a 25%, transparent 52%),
-    linear-gradient(90deg, #070b12 0%, #070b12f2 15%, #070b12d6 32%, #070b1290 48%, #070b1229 73%, #070b1222 100%);
-}
-.hero-inner { position: relative; display: grid; align-items: center; padding-block: 4rem 5.2rem; }
-.hero-copy { max-width: 690px; }
-.hero-copy .section-kicker { margin-bottom: 1.1rem; }
-.hero-copy .section-kicker span { padding-inline: .33rem; }
-.hero h1 {
-  font: 850 clamp(4.5rem, 7.4vw + .3rem, 7.8rem)/.85 var(--font-display);
-  letter-spacing: -.013em;
-}
-.hero h1 em { color: #ffca7c; font-style: normal; }
-.hero-lead {
-  max-width: 33ch;
-  margin-top: 1.45rem;
-  color: #d3deef;
-  font-size: clamp(1.08rem, .62vw + .93rem, 1.36rem);
-  line-height: 1.4;
-  text-wrap: pretty;
-}
-.hero-actions { display: flex; flex-wrap: wrap; gap: .69rem; margin-top: 1.85rem; }
-.hero-caption {
-  position: absolute;
-  right: 0;
-  bottom: 1.55rem;
-  padding: .25rem .55rem;
-  border: 1px solid #8290a554;
-  background: #070b12c9;
-  color: #cfdaeb;
-  font-size: .75rem;
-}
-
-.process-list {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  padding: 0;
-  margin: 2rem 0 0;
-  border-block: 1px solid var(--line);
-  list-style: none;
-}
-.process-list li { padding: 1.35rem clamp(.75rem, 2vw, 1.6rem) 1.65rem; }
-.process-list li + li { border-left: 1px solid var(--line); }
-.process-number { color: var(--accent); font: 780 2.05rem/1 var(--font-display); }
-.process-list h3 { margin-top: .72rem; color: var(--text); font-size: 1.24rem; line-height: 1.15; }
-.process-list p { margin-top: .48rem; color: var(--muted); font-size: .98rem; line-height: 1.45; }
 .faq { background: var(--panel); }
 .faq-layout { display: grid; grid-template-columns: minmax(245px, 2fr) minmax(0, 3fr); gap: clamp(1rem, 5vw, 5rem); }
 .faq-list { border-top: 1px solid var(--line); }
@@ -348,23 +280,9 @@ h1, h2, h3, p, figure { margin: 0; }
   }
   .menu-toggle:not([hidden]) + .site-nav { flex-direction: column; padding: .25rem 0 .55rem; }
   .site-nav a { padding-inline: .15rem; }
-  .process-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .process-list li:nth-child(odd) { border-left: 0; }
-  .process-list li:nth-child(n + 3) { border-top: 1px solid var(--line); }
 }
 
 @media (max-width: 700px) {
-  .hero { display: block; min-height: 0; }
-  .hero-media { height: clamp(220px, 62vw, 410px); }
-  .hero-media img { object-position: center 52%; }
-  .hero-media::after { background: linear-gradient(0deg, var(--bg), #070b120e 30%, transparent 70%); }
-  .hero-inner { padding-block: clamp(195px, 53vw, 352px) 2.85rem; }
-  .hero-copy .section-kicker { margin-bottom: .65rem; }
-  .hero h1 { font-size: clamp(3.5rem, 12.6vw, 5rem); }
-  .hero-lead { margin-top: 1rem; }
-  .hero-actions { margin-top: 1.18rem; }
-  .hero-actions .button { flex: 1 1 157px; padding-inline: .62rem; font-size: .96rem; }
-  .hero-caption { top: .65rem; bottom: auto; }
   .faq-layout { grid-template-columns: minmax(0, 1fr); gap: 1.55rem; }
 }
 
@@ -383,12 +301,11 @@ h1, h2, h3, p, figure { margin: 0; }
   .demo-label { font-size: .7rem; padding-inline: .26rem; }
   .header-inner { gap: 0 .42rem; }
   .menu-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .hero h1 { font-size: 3.17rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
 @media (forced-colors: active) {

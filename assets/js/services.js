@@ -3,7 +3,9 @@
   if (!section) return;
 
   const map = section.querySelector('.service-map');
+  const scene = map.querySelector('.service-map__scene');
   const points = map.querySelector('.service-map__points');
+  const hint = section.querySelector('[data-service-hint]');
   const panels = Array.from(section.querySelectorAll('[data-service-zone]'));
 
   function syncSelection() {
@@ -12,8 +14,9 @@
     map.dataset.selected = zone;
 
     for (const point of points.querySelectorAll('[data-service-spot]')) {
-      point.setAttribute('aria-expanded', String(point.dataset.serviceSpot === zone));
-      point.firstElementChild.textContent = point.dataset.serviceSpot === zone ? '−' : '+';
+      const isExpanded = point.dataset.serviceSpot === zone;
+      point.setAttribute('aria-expanded', String(isExpanded));
+      point.querySelector('.service-map__pin').textContent = isExpanded ? '−' : '+';
     }
   }
 
@@ -41,7 +44,25 @@
     syncSelection();
   });
 
+  if (typeof IntersectionObserver !== 'undefined') {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      map.classList.add('is-lit');
+      observer.disconnect();
+    }, { threshold: 0.32 });
+    observer.observe(scene);
+  }
+
+  const cursorMotion = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  scene.addEventListener('pointermove', (event) => {
+    if (!cursorMotion.matches || event.pointerType !== 'mouse') return;
+
+    const bounds = scene.getBoundingClientRect();
+    scene.style.setProperty('--pointer-x', ((event.clientX - bounds.left) / bounds.width * 100).toFixed(1) + '%');
+    scene.style.setProperty('--pointer-y', ((event.clientY - bounds.top) / bounds.height * 100).toFixed(1) + '%');
+  }, { passive: true });
+
   syncSelection();
   points.hidden = false;
-  section.querySelector('[data-service-hint]').hidden = false;
+  hint.hidden = false;
 })();
