@@ -1,0 +1,182 @@
+.comparison__layout {
+  display: grid;
+  gap: clamp(1.5rem, 5vw, 4.5rem);
+  align-items: center;
+}
+
+.comparison__figure {
+  min-width: 0;
+  margin: 0;
+}
+
+.comparison__window {
+  --comparison-position: 50%;
+  --comparison-image: url("../img/studio.webp");
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 1.65;
+  border: 1px solid var(--line);
+  background-color: var(--panel);
+}
+
+.comparison__layer {
+  position: absolute;
+  inset: 0;
+  background: var(--comparison-image) 88% 65% / 148% auto no-repeat;
+}
+
+.comparison__layer--before {
+  clip-path: inset(0 calc(100% - var(--comparison-position)) 0 0);
+  background-image: linear-gradient(110deg, #7d858a55, #7d858a30 60%, #40495166), var(--comparison-image);
+  background-size: cover, 148% auto;
+  filter: saturate(.35) contrast(.71) brightness(.93);
+}
+
+.comparison__layer--before::after {
+  position: absolute;
+  inset: 0;
+  background: repeating-radial-gradient(ellipse at 42% 52%, transparent 0 9px, #eaf2ff63 9.5px 10px, transparent 10.5px 15px, #eaf2ff2e 15.5px 16px, transparent 16.5px 19px);
+  mask-image: radial-gradient(ellipse 42% 32% at 43% 53%, #000 12%, transparent 95%);
+  opacity: .63;
+  content: "";
+}
+
+.comparison__caption {
+  position: absolute;
+  top: .75rem;
+  padding: .3rem .6rem;
+  background-color: #070b12e8;
+  color: var(--text);
+  font-size: .875rem;
+  line-height: 1.4;
+}
+
+.comparison__caption--before { left: .75rem; }
+.comparison__caption--after { right: .75rem; }
+
+.comparison__window[data-hide-before] .comparison__caption--before,
+.comparison__window[data-hide-after] .comparison__caption--after { visibility: hidden; }
+
+.comparison__divider,
+.comparison__handle {
+  position: absolute;
+  pointer-events: none;
+}
+
+.comparison__divider {
+  inset-block: 0;
+  left: var(--comparison-position);
+  width: 2px;
+  transform: translateX(-50%);
+  background-color: var(--text);
+  box-shadow: 0 0 12px #eaf2ffbf;
+}
+
+.comparison__handle {
+  top: 50%;
+  left: clamp(1.8rem, var(--comparison-position), calc(100% - 1.8rem));
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  align-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--text);
+  border-radius: 50%;
+  background-color: var(--panel);
+  color: var(--text);
+  box-shadow: 0 0 13px #070b1290;
+}
+
+.comparison__handle::before,
+.comparison__handle::after {
+  width: .43rem;
+  height: .43rem;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  content: "";
+}
+
+.comparison__handle::before {
+  justify-self: end;
+  margin-right: .18rem;
+  transform: rotate(-135deg);
+}
+
+.comparison__handle::after {
+  margin-left: .18rem;
+  transform: rotate(45deg);
+}
+
+.comparison__window:not(:has(.comparison__range:not([hidden]))) .comparison__handle { display: none; }
+
+.comparison__range {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: -22px;
+  width: calc(100% + 44px);
+  height: 48px;
+  min-height: 0;
+  margin: 0;
+  transform: translateY(-50%);
+  border: 0;
+  padding: 0;
+  opacity: 0;
+  appearance: none;
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.comparison__range::-webkit-slider-runnable-track { height: 48px; }
+.comparison__range::-moz-range-track { height: 48px; }
+
+.comparison__range::-webkit-slider-thumb {
+  width: 44px;
+  height: 48px;
+  appearance: none;
+}
+
+.comparison__range::-moz-range-thumb {
+  width: 44px;
+  height: 48px;
+  border: 0;
+}
+
+.comparison__window:focus-within .comparison__handle {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.comparison__legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .25rem 1rem;
+  margin-top: .55rem;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+@media (max-width: 650px) {
+  .comparison__window {
+    --comparison-image: url("../img/studio-mobile.webp");
+  }
+
+  .comparison__layer {
+    background-position: 46% 60%;
+    background-size: 126% auto;
+  }
+
+  .comparison__layer--before { background-size: cover, 126% auto; }
+}
+
+@media (min-width: 860px) {
+  .comparison__layout {
+    grid-template-columns: minmax(13rem, 1fr) minmax(0, 2.35fr);
+  }
+
+  .comparison__window { aspect-ratio: 2.1; }
+}

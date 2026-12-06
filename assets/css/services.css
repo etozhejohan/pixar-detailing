@@ -1,0 +1,173 @@
+.service-map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+  gap: clamp(20px, 3.2vw, 48px);
+  align-items: start;
+  margin-top: clamp(26px, 4vw, 50px);
+}
+.service-map {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background:
+    linear-gradient(#40577544 1px, transparent 1px) center / 28px 28px,
+    linear-gradient(90deg, #40577544 1px, transparent 1px) center / 28px 28px,
+    radial-gradient(ellipse at 42% 42%, #243245, var(--panel) 76%);
+}
+.service-map__car {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 66 / 35;
+}
+.service-map[data-selected="body"] .service-map__body,
+.service-map[data-selected="hood"] .service-map__hood,
+.service-map[data-selected="front"] .service-map__front,
+.service-map[data-selected="glass"] .service-map__glass,
+.service-map[data-selected="interior"] .service-map__interior {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.service-map__points {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.service-map__points[hidden] {
+  display: none;
+}
+.service-map__point {
+  position: absolute;
+  top: var(--spot-y);
+  left: var(--spot-x);
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: #141615;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.service-map__point[data-service-spot="body"] { --spot-x: 52%; --spot-y: 68%; }
+.service-map__point[data-service-spot="hood"] { --spot-x: 79%; --spot-y: 45%; }
+.service-map__point[data-service-spot="front"] { --spot-x: 91%; --spot-y: 67%; }
+.service-map__point[data-service-spot="glass"] { --spot-x: 60%; --spot-y: 35%; }
+.service-map__point[data-service-spot="interior"] { --spot-x: 37%; --spot-y: 45%; }
+.service-map__point span {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--accent);
+  font: 650 20px/1 var(--font-body);
+  box-shadow: 0 0 0 4px #14161999;
+  pointer-events: none;
+}
+.service-map__point[aria-expanded="true"] span,
+.service-map__point:hover span,
+.service-map__point:focus-visible span {
+  color: #141615;
+  background: var(--accent);
+}
+.service-map__point:focus-visible {
+  z-index: 1;
+  outline: 2px solid var(--text);
+  outline-offset: -1px;
+}
+.service-zones details {
+  border-top: 1px solid var(--line);
+}
+.service-zones details:last-of-type {
+  border-bottom: 1px solid var(--line);
+}
+.service-zones summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 28px;
+  gap: 2px 12px;
+  align-items: center;
+  padding: 11px 1px;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+}
+.service-zones summary::-webkit-details-marker {
+  display: none;
+}
+.service-zones summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.service-zones__name {
+  grid-column: 1;
+  color: var(--muted);
+  font-size: .85rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.service-zones__title {
+  grid-column: 1;
+  color: inherit;
+  font-size: 1.1rem;
+  font-weight: 650;
+  line-height: 1.24;
+}
+.service-zones details[open] summary,
+.service-zones summary:hover {
+  color: var(--accent);
+}
+.service-zones__toggle {
+  position: relative;
+  grid-area: 1 / 2 / span 2;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.service-zones__toggle::before,
+.service-zones__toggle::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 1px;
+  transform: translate(-50%, -50%);
+  background: currentColor;
+  content: "";
+}
+.service-zones__toggle::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.service-zones details[open] .service-zones__toggle::after {
+  display: none;
+}
+.service-zones details p {
+  margin: 0;
+  padding: 0 25px 14px 1px;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.service-zones__action {
+  margin-top: 20px;
+}
+.service-zones__action span {
+  margin-inline-start: .45em;
+}
+@media (max-width: 720px) {
+  .service-map-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .service-map {
+    max-width: 560px;
+  }
+}
